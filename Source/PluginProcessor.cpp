@@ -446,6 +446,7 @@ juce::ValueTree FluxRackAudioProcessor::captureFullStateTree()
     }
     state.setProperty("activeRackCsv", csv, nullptr);
     state.setProperty("selectedModule", static_cast<int>(getSelectedModule()), nullptr);
+    state.setProperty("selectedTheme", getSelectedThemeIndex(), nullptr);
     return state;
 }
 
@@ -468,6 +469,8 @@ void FluxRackAudioProcessor::applyFullStateTree(const juce::ValueTree& tree)
     }
     if (tree.hasProperty("selectedModule"))
         setSelectedModule(static_cast<flux::ModuleId>(static_cast<int>(tree.getProperty("selectedModule"))));
+    if (tree.hasProperty("selectedTheme"))
+        setSelectedThemeIndex(static_cast<int>(tree.getProperty("selectedTheme")));
 
     apvts.replaceState(tree);
 }

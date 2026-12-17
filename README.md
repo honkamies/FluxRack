@@ -6,6 +6,8 @@
 - **Expandable Signal Rail:** Load only the modules you need via **`+ ADD`**, reorder freely (`< >`), bypass via the glowing LED dot, or remove (`x`). Every tile shows a live mini-activity meter.
 - **Morphing Hero Stage + Split Stage:** Click any module on the rail for its full-size interactive visualizer and big uncrowded knobs — or toggle **`SPLIT STAGE`** to view **2 modules side-by-side**.
 - **Quick Mix Strip + A/B Compare:** Pinned bottom bar automatically maps 1 hero macro knob per active module + instant **A / B** rack comparison.
+- **3 Live Switchable Studio Themes:** Switch instantly in the header between **Dark: Obsidian Neon**, **Light: Arctic White**, and **Dark: Blood Metal** (pitch black + blood-red highlights) — saved automatically with your DAW project!
+- **GitHub Update Sniffer:** Non-blocking background check against `github.com/honkamies/FluxRack/releases/latest` (fails silently offline). Lights up **`UPDATE vX.Y.Z`** when a newer release is available and opens the download page on click!
 
 ## All 8 Built-In Studio Modules
 1. **Noise Gate** — Hysteresis floor gate with 75 Hz detector HPF, draggable input-vs-threshold bar, and live Open/Closed indicator.

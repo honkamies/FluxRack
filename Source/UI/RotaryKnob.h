@@ -3,6 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "FluxLookAndFeel.h"
+#include <functional>
 
 namespace flux
 {
@@ -13,12 +14,11 @@ public:
     RotaryKnob(juce::AudioProcessorValueTreeState& apvts,
                const juce::String& paramId,
                const juce::String& labelText,
-               juce::Colour accentColour)
-        : accent(accentColour)
+               std::function<juce::Colour()> accentGetter)
+        : getAccent(std::move(accentGetter))
     {
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         slider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-        slider.setColour(juce::Slider::rotarySliderFillColourId, accent);
         slider.setMouseDragSensitivity(140);
         slider.onValueChange = [this]() { updateReadout(); };
         addAndMakeVisible(slider);
@@ -26,12 +26,10 @@ public:
         nameLabel.setText(labelText, juce::dontSendNotification);
         nameLabel.setJustificationType(juce::Justification::centred);
         nameLabel.setFont(juce::FontOptions(10.5f, juce::Font::bold));
-        nameLabel.setColour(juce::Label::textColourId, Palette::textMuted);
         addAndMakeVisible(nameLabel);
 
         valueLabel.setJustificationType(juce::Justification::centred);
         valueLabel.setFont(juce::FontOptions(10.5f));
-        valueLabel.setColour(juce::Label::textColourId, Palette::textPrimary);
         addAndMakeVisible(valueLabel);
 
         attachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(apvts, paramId, slider);
@@ -41,7 +39,16 @@ public:
             paramPtr = p;
             slider.setDoubleClickReturnValue(true, p->convertFrom0to1(p->getDefaultValue()));
         }
+        refreshTheme();
         updateReadout();
+    }
+
+    void refreshTheme()
+    {
+        slider.setColour(juce::Slider::rotarySliderFillColourId, getAccent ? getAccent() : Palette::accentComp());
+        nameLabel.setColour(juce::Label::textColourId, Palette::textMuted());
+        valueLabel.setColour(juce::Label::textColourId, Palette::textPrimary());
+        repaint();
     }
 
     void setDimmed(bool shouldDim)
@@ -77,7 +84,7 @@ private:
         }
     }
 
-    juce::Colour accent;
+    std::function<juce::Colour()> getAccent;
     juce::Slider slider;
     juce::Label nameLabel;
     juce::Label valueLabel;

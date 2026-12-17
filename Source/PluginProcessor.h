@@ -56,9 +56,11 @@ public:
     void moveModuleInRack(flux::ModuleId id, int delta);
     uint32_t getRackRevision() const noexcept { return rackRevision.load(std::memory_order_relaxed); }
 
-    // Selected module(s) for Hero Stage & Split Stage
+    // Selected module(s) & UI Theme
     flux::ModuleId getSelectedModule() const noexcept { return static_cast<flux::ModuleId>(selectedModule.load(std::memory_order_relaxed)); }
     void setSelectedModule(flux::ModuleId id) noexcept { selectedModule.store(static_cast<int>(id), std::memory_order_relaxed); }
+    int getSelectedThemeIndex() const noexcept { return selectedThemeIndex.load(std::memory_order_relaxed); }
+    void setSelectedThemeIndex(int idx) noexcept { selectedThemeIndex.store(juce::jlimit(0, 2, idx), std::memory_order_relaxed); }
 
     // A / B Instant Compare
     int getActiveABSlot() const noexcept { return activeABSlot.load(std::memory_order_relaxed); }
@@ -142,6 +144,7 @@ private:
     std::atomic<int> rackCount { 0 };
     std::atomic<uint32_t> rackRevision { 1 };
     std::atomic<int> selectedModule { static_cast<int>(flux::ModuleId::FocusComp) };
+    std::atomic<int> selectedThemeIndex { 0 };
 
     // A / B Snapshots
     std::atomic<int> activeABSlot { 0 };

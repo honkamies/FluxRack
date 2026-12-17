@@ -10,6 +10,7 @@
 #include "DSP/TotalLevelerModule.h"
 #include "DSP/EchoDelayModule.h"
 #include "DSP/SpaceReverbModule.h"
+#include "UI/UpdateChecker.h"
 
 namespace
 {
@@ -250,6 +251,14 @@ int main()
                    "SpaceReverb generates lush stereo tail (tail rms=" + std::to_string(tailRms) + ")");
     }
 
-    std::cout << (failures == 0 ? "ALL 8-MODULE FLUXRACK 2.0 DSP TESTS PASSED!\n" : "TESTS FAILED: " + std::to_string(failures) + "\n");
+    // 9. GitHub Release SemVer Update Sniffer Logic
+    {
+        assertCond(flux::UpdateChecker::isNewerVersion("v2.2.0", "2.1.0"), "UpdateChecker detects minor update v2.2.0 > 2.1.0");
+        assertCond(flux::UpdateChecker::isNewerVersion("v2.10.0", "2.2.0"), "UpdateChecker handles multi-digit minor v2.10.0 > 2.2.0");
+        assertCond(!flux::UpdateChecker::isNewerVersion("v2.1.0", "2.1.0"), "UpdateChecker ignores same version v2.1.0 == 2.1.0");
+        assertCond(!flux::UpdateChecker::isNewerVersion("v2.0.0", "2.1.0"), "UpdateChecker ignores older version v2.0.0 < 2.1.0");
+    }
+
+    std::cout << (failures == 0 ? "ALL FLUXRACK 2.1 DSP & UPDATE TESTS PASSED!\n" : "TESTS FAILED: " + std::to_string(failures) + "\n");
     return failures;
 }

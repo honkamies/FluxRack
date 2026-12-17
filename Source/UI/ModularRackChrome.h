@@ -11,23 +11,26 @@
 namespace flux
 {
 
-// ============================================================================
-// EXPANDABLE MODULAR SIGNAL RAIL (Top strip with live mini-meters + "+ ADD MODULE")
-// ============================================================================
 class ExpandableSignalRail : public juce::Component
 {
 public:
     explicit ExpandableSignalRail(FluxRackAudioProcessor& p) : processor(p)
     {
         addBtn.setButtonText("+ ADD");
-        addBtn.setColour(juce::TextButton::buttonColourId, Palette::bgPanel);
-        addBtn.setColour(juce::TextButton::textColourOffId, Palette::accentComp);
         addBtn.onClick = [this]() { showAddModuleMenu(); };
         addAndMakeVisible(addBtn);
+        refreshTheme();
     }
 
     std::function<void(ModuleId)> onModuleSelected;
     std::function<void()> onRackChanged;
+
+    void refreshTheme()
+    {
+        addBtn.setColour(juce::TextButton::buttonColourId, Palette::bgPanel());
+        addBtn.setColour(juce::TextButton::textColourOffId, Palette::accentComp());
+        repaint();
+    }
 
     void refresh()
     {
@@ -68,6 +71,7 @@ public:
     void paint(juce::Graphics& g) override
     {
         const auto selected = processor.getSelectedModule();
+        const bool isLight = currentTheme().isLight;
 
         for (size_t i = 0; i < cachedRack.size() && i < tileRects.size(); ++i)
         {
@@ -78,19 +82,15 @@ public:
             const bool isBypassed = processor.getAPVTS().getRawParameterValue(getModuleBypassParamId(mod))->load() > 0.5f;
             const float alpha = isBypassed ? 0.38f : 1.0f;
 
-            // Card background
-            g.setColour(isSelected ? accent.withAlpha(0.16f) : Palette::bgPanel);
+            g.setColour(isSelected ? accent.withAlpha(isLight ? 0.14f : 0.18f) : Palette::bgPanel());
             g.fillRoundedRectangle(r, 7.0f);
 
-            // Top color strip
             g.setColour(accent.withAlpha(isBypassed ? 0.25f : 0.92f));
             g.fillRoundedRectangle(r.getX() + 6.0f, r.getY() + 1.0f, r.getWidth() - 12.0f, 3.0f, 1.5f);
 
-            // Outer border (bright glow if selected!)
-            g.setColour(isSelected ? accent : Palette::borderBright.withAlpha(0.65f));
+            g.setColour(isSelected ? accent : Palette::borderBright().withAlpha(0.65f));
             g.drawRoundedRectangle(r.reduced(0.5f), 7.0f, isSelected ? 1.8f : 1.0f);
 
-            // Downward selection pointer triangle into the Hero Stage!
             if (isSelected)
             {
                 juce::Path tri;
@@ -101,20 +101,18 @@ public:
                 g.fillPath(tri);
             }
 
-            // Module Short Name + Power LED Dot
             auto topRow = r.reduced(7.0f, 6.0f).removeFromTop(16.0f);
             g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
-            g.setColour((isSelected ? Palette::textPrimary : accent.brighter(0.15f)).withAlpha(alpha));
+            const auto nameCol = isSelected ? Palette::textPrimary() : (isLight ? accent.darker(0.15f) : accent.brighter(0.15f));
+            g.setColour(nameCol.withAlpha(alpha));
             g.drawText(getModuleShortName(mod), topRow.withTrimmedRight(16.0f), juce::Justification::centredLeft);
 
-            // Clickable Power LED dot top-right
             const auto ledC = juce::Point<float>(r.getRight() - 12.0f, r.getY() + 13.0f);
-            g.setColour(isBypassed ? Palette::textDim : accent);
+            g.setColour(isBypassed ? Palette::textDim() : accent);
             g.fillEllipse(ledC.x - 4.0f, ledC.y - 4.0f, 8.0f, 8.0f);
 
-            // Live Mini Activity Meter Bar inside tile!
             auto meterR = juce::Rectangle<float>(r.getX() + 8.0f, r.getY() + 26.0f, r.getWidth() - 16.0f, 6.0f);
-            g.setColour(Palette::bgCanvas);
+            g.setColour(Palette::bgCanvas());
             g.fillRoundedRectangle(meterR, 3.0f);
             const float act = isBypassed ? 0.0f : getModuleActivity01(mod);
             if (act > 0.01f)
@@ -123,27 +121,25 @@ public:
                 g.fillRoundedRectangle(meterR.withWidth(meterR.getWidth() * act), 3.0f);
             }
 
-            // Bottom subtle reorder / remove strip (<  >  x)
             auto bot = r.reduced(6.0f, 2.0f).removeFromBottom(14.0f);
             g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
-            g.setColour(Palette::textMuted.withAlpha(i > 0 ? 0.85f : 0.22f));
+            g.setColour(Palette::textMuted().withAlpha(i > 0 ? 0.85f : 0.22f));
             g.drawText("<", bot.withWidth(14.0f), juce::Justification::centred);
-            g.setColour(Palette::textMuted.withAlpha(i + 1 < cachedRack.size() ? 0.85f : 0.22f));
+            g.setColour(Palette::textMuted().withAlpha(i + 1 < cachedRack.size() ? 0.85f : 0.22f));
             g.drawText(">", bot.withX(bot.getX() + 15.0f).withWidth(14.0f), juce::Justification::centred);
 
             if (cachedRack.size() > 1)
             {
-                g.setColour(Palette::textMuted.withAlpha(0.65f));
+                g.setColour(Palette::textMuted().withAlpha(0.65f));
                 g.drawText("x", bot.withLeft(bot.getRight() - 14.0f), juce::Justification::centred);
             }
 
-            // Connector arrow to next tile
             if (i + 1 < cachedRack.size())
             {
                 const float ax1 = r.getRight() + 2.0f;
                 const float ax2 = static_cast<float>(tileRects[i + 1].getX()) - 2.0f;
                 const float ay  = r.getCentreY();
-                g.setColour(Palette::textMuted.withAlpha(0.6f));
+                g.setColour(Palette::textMuted().withAlpha(0.6f));
                 g.drawArrow(juce::Line<float>(ax1, ay, ax2, ay), 1.3f, 4.5f, 4.0f);
             }
         }
@@ -157,7 +153,6 @@ public:
             const auto mod = cachedRack[i];
             const auto r = tileRects[i];
 
-            // Power LED dot top-right -> toggle bypass!
             if (e.x >= r.getRight() - 22 && e.y <= r.getY() + 24)
             {
                 if (auto* p = processor.getAPVTS().getParameter(getModuleBypassParamId(mod)))
@@ -166,7 +161,6 @@ public:
                 return;
             }
 
-            // Bottom controls: <, >, x
             if (e.y >= r.getBottom() - 18)
             {
                 if (e.x <= r.getX() + 20)
@@ -189,7 +183,6 @@ public:
                 }
             }
 
-            // Otherwise select module into the Hero Stage!
             processor.setSelectedModule(mod);
             if (onModuleSelected) onModuleSelected(mod);
             repaint();
@@ -243,9 +236,6 @@ private:
     uint32_t cachedRev = 0;
 };
 
-// ============================================================================
-// BOTTOM QUICK MIX STRIP (1 Always-On Hero Macro Knob per Active Module + A/B)
-// ============================================================================
 class QuickMixStrip : public juce::Component
 {
 public:
@@ -255,7 +245,8 @@ public:
         {
             const auto id = static_cast<ModuleId>(i);
             macroKnobs[static_cast<size_t>(i)] = std::make_unique<RotaryKnob>(
-                p.getAPVTS(), getModuleQuickMacroParamId(id), getModuleQuickMacroLabel(id), getModuleAccent(id));
+                p.getAPVTS(), getModuleQuickMacroParamId(id), getModuleQuickMacroLabel(id),
+                [id]() { return getModuleAccent(id); });
             addChildComponent(*macroKnobs[static_cast<size_t>(i)]);
         }
 
@@ -266,7 +257,16 @@ public:
         btnB.onClick = [this]() { processor.switchABSlot(1); updateABStyles(); };
         btnCopy.onClick = [this]() { processor.copyAtoB(); };
         for (auto* b : { &btnA, &btnB, &btnCopy }) addAndMakeVisible(b);
+        refreshTheme();
+    }
+
+    void refreshTheme()
+    {
+        for (auto& k : macroKnobs) k->refreshTheme();
+        btnCopy.setColour(juce::TextButton::buttonColourId, Palette::bgPanelLight());
+        btnCopy.setColour(juce::TextButton::textColourOffId, Palette::textMuted());
         updateABStyles();
+        repaint();
     }
 
     void refresh()
@@ -283,20 +283,20 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto b = getLocalBounds().toFloat();
-        g.setColour(Palette::bgPanel.darker(0.18f));
+        g.setColour(currentTheme().isLight ? Palette::bgPanel() : Palette::bgPanel().darker(0.18f));
         g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(Palette::borderSubtle);
+        g.setColour(Palette::borderSubtle());
         g.drawRoundedRectangle(b.reduced(0.5f), 8.0f, 1.0f);
 
         g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        g.setColour(Palette::textMuted);
+        g.setColour(Palette::textMuted());
         g.drawText("QUICK MIX", b.reduced(10.0f, 4.0f).withWidth(68.0f), juce::Justification::centredLeft);
     }
 
     void resized() override
     {
         auto b = getLocalBounds().reduced(8, 3);
-        b.removeFromLeft(74); // QUICK MIX STRIP label
+        b.removeFromLeft(74);
 
         auto abArea = b.removeFromRight(106).reduced(2, 10);
         btnA.setBounds(abArea.removeFromLeft(28).reduced(1, 0));
@@ -324,8 +324,9 @@ private:
         auto style = [](juce::TextButton& b, bool on)
         {
             b.setToggleState(on, juce::dontSendNotification);
-            b.setColour(juce::TextButton::buttonColourId, on ? Palette::accentComp.withAlpha(0.28f) : Palette::bgDeep);
-            b.setColour(juce::TextButton::textColourOffId, on ? Palette::accentComp.brighter(0.2f) : Palette::textMuted);
+            b.setColour(juce::TextButton::buttonColourId, on ? Palette::accentComp().withAlpha(0.26f) : Palette::bgDeep());
+            b.setColour(juce::TextButton::textColourOffId, on ? Palette::accentComp() : Palette::textMuted());
+            b.setColour(juce::TextButton::textColourOnId, Palette::accentComp());
         };
         style(btnA, ab == 0);
         style(btnB, ab == 1);

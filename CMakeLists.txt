@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(FluxRack VERSION 2.0.0 LANGUAGES C CXX)
+project(FluxRack VERSION 2.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -74,6 +74,7 @@ target_sources(FluxRack
         Source/UI/CompressorVisualWindow.h
         Source/UI/ModuleStages.h
         Source/UI/ModularRackChrome.h
+        Source/UI/UpdateChecker.h
 )
 
 target_include_directories(FluxRack
@@ -116,6 +117,7 @@ add_executable(FluxRackDspTests
     Source/DSP/TotalLevelerModule.h
     Source/DSP/EchoDelayModule.h
     Source/DSP/SpaceReverbModule.h
+    Source/UI/UpdateChecker.h
 )
 
 target_include_directories(FluxRackDspTests

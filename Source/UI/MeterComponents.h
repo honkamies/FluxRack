@@ -4,11 +4,11 @@
 #include "FluxLookAndFeel.h"
 #include "../DSP/DspUtils.h"
 #include <cmath>
+#include <functional>
 
 namespace flux
 {
 
-// Vertical Stereo Peak + RMS Level Meter with peak-hold ticks and clip LED
 class StereoVerticalMeter : public juce::Component
 {
 public:
@@ -38,14 +38,14 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto b = getLocalBounds().toFloat();
-        g.setColour(Palette::bgPanel);
+        g.setColour(Palette::bgPanel());
         g.fillRoundedRectangle(b, 6.0f);
-        g.setColour(Palette::borderSubtle);
+        g.setColour(Palette::borderSubtle());
         g.drawRoundedRectangle(b.reduced(0.5f), 6.0f, 1.0f);
 
         auto top = b.removeFromTop(18.0f);
         g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
-        g.setColour(clipHoldFrames > 0 ? Palette::accentTotal : Palette::textMuted);
+        g.setColour(clipHoldFrames > 0 ? Palette::accentTotal() : Palette::textMuted());
         g.drawText(title, top, juce::Justification::centred);
 
         auto meterArea = b.reduced(6.0f, 6.0f);
@@ -54,17 +54,17 @@ public:
 
         auto drawBar = [&](juce::Rectangle<float> r, float peakDb, float rmsDb)
         {
-            g.setColour(Palette::bgCanvas);
+            g.setColour(Palette::bgCanvas());
             g.fillRoundedRectangle(r, 2.5f);
 
             auto dbToNorm = [](float db) { return juce::jlimit(0.0f, 1.0f, (db + 60.0f) / 60.0f); };
             const float peakH = r.getHeight() * dbToNorm(peakDb);
             const float rmsH  = r.getHeight() * dbToNorm(rmsDb);
 
-            juce::ColourGradient grad(Palette::accentTotal, r.getX(), r.getY(),
-                                      Palette::accentGate, r.getX(), r.getBottom(), false);
-            grad.addColour(0.22, Palette::accentGold);
-            grad.addColour(0.55, Palette::accentComp);
+            juce::ColourGradient grad(Palette::accentTotal(), r.getX(), r.getY(),
+                                      Palette::accentGate(), r.getX(), r.getBottom(), false);
+            grad.addColour(0.22, Palette::accentGold());
+            grad.addColour(0.55, Palette::accentComp());
 
             if (peakH > 1.0f)
             {
@@ -93,12 +93,11 @@ private:
     int clipHoldFrames = 0;
 };
 
-// Compact Horizontal Gain-Reduction / Level Bar Meter
 class HorizontalBarMeter : public juce::Component
 {
 public:
-    HorizontalBarMeter(juce::String labelText, juce::Colour barColour, bool bipolar = false, float maxRangeDb = 24.0f)
-        : label(std::move(labelText)), colour(barColour), isBipolar(bipolar), rangeDb(maxRangeDb) {}
+    HorizontalBarMeter(juce::String labelText, std::function<juce::Colour()> colourGetter, bool bipolar = false, float maxRangeDb = 24.0f)
+        : label(std::move(labelText)), getColour(std::move(colourGetter)), isBipolar(bipolar), rangeDb(maxRangeDb) {}
 
     void setValueDb(float newDb)
     {
@@ -110,20 +109,22 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto b = getLocalBounds().toFloat();
-        auto header = b.removeFromTop(13.0f);
-        g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        g.setColour(Palette::textMuted);
+        auto header = b.removeFromTop(14.0f);
+        g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+        g.setColour(Palette::textMuted());
         g.drawText(label, header, juce::Justification::centredLeft);
 
         juce::String valStr = (currentDb > 0.05f ? "+" : "") + juce::String(currentDb, 1) + " dB";
-        g.setColour(Palette::textPrimary);
+        g.setColour(Palette::textPrimary());
         g.drawText(valStr, header, juce::Justification::centredRight);
 
-        auto bar = b.reduced(0.0f, 1.5f);
-        g.setColour(Palette::bgCanvas);
-        g.fillRoundedRectangle(bar, 3.0f);
-        g.setColour(Palette::borderSubtle);
-        g.drawRoundedRectangle(bar, 3.0f, 0.8f);
+        auto bar = b.reduced(0.0f, 2.0f);
+        g.setColour(Palette::bgCanvas());
+        g.fillRoundedRectangle(bar, 4.0f);
+        g.setColour(Palette::borderSubtle());
+        g.drawRoundedRectangle(bar, 4.0f, 0.9f);
+
+        const auto colour = getColour ? getColour() : Palette::accentComp();
 
         if (isBipolar)
         {
@@ -135,35 +136,33 @@ public:
                 auto fillRect = (norm >= 0.0f)
                     ? juce::Rectangle<float>(cx, bar.getY() + 1.0f, fillW, bar.getHeight() - 2.0f)
                     : juce::Rectangle<float>(cx - fillW, bar.getY() + 1.0f, fillW, bar.getHeight() - 2.0f);
-                g.setColour(norm >= 0.0f ? Palette::accentGate : colour);
-                g.fillRoundedRectangle(fillRect, 2.0f);
+                g.setColour(norm >= 0.0f ? Palette::accentGate() : colour);
+                g.fillRoundedRectangle(fillRect, 2.5f);
             }
-            g.setColour(Palette::textDim);
+            g.setColour(Palette::textDim());
             g.drawVerticalLine(static_cast<int>(cx), bar.getY(), bar.getBottom());
         }
         else
         {
-            // Gain reduction (0 to -rangeDb) fills from right to left (or left to right)
             const float norm = juce::jlimit(0.0f, 1.0f, std::abs(currentDb) / rangeDb);
             const float fillW = norm * bar.getWidth();
             if (fillW > 0.5f)
             {
                 auto fillRect = juce::Rectangle<float>(bar.getRight() - fillW, bar.getY() + 1.0f, fillW, bar.getHeight() - 2.0f);
                 g.setColour(colour);
-                g.fillRoundedRectangle(fillRect, 2.0f);
+                g.fillRoundedRectangle(fillRect, 2.5f);
             }
         }
     }
 
 private:
     juce::String label;
-    juce::Colour colour;
+    std::function<juce::Colour()> getColour;
     bool isBipolar = false;
     float rangeDb = 24.0f;
     float currentDb = 0.0f;
 };
 
-// Visual Echo Tap Decay Preview (shows L/R ping-pong or stereo decaying bounces!)
 class EchoTapVisualizer : public juce::Component
 {
 public:
@@ -181,74 +180,66 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto b = getLocalBounds().toFloat();
-        g.setColour(Palette::bgCanvas);
-        g.fillRoundedRectangle(b, 6.0f);
-        g.setColour(Palette::borderSubtle);
-        g.drawRoundedRectangle(b.reduced(0.5f), 6.0f, 1.0f);
+        g.setColour(Palette::bgCanvas());
+        g.fillRoundedRectangle(b, 8.0f);
+        g.setColour(Palette::borderSubtle());
+        g.drawRoundedRectangle(b.reduced(0.5f), 8.0f, 1.0f);
 
-        auto inner = b.reduced(8.0f, 6.0f);
+        auto inner = b.reduced(12.0f, 10.0f);
         const float midY = inner.getCentreY();
 
-        // Center timeline line
-        g.setColour(Palette::borderSubtle.withAlpha(0.75f));
+        g.setColour(Palette::borderSubtle().withAlpha(0.85f));
         g.drawHorizontalLine(static_cast<int>(midY), inner.getX(), inner.getRight());
 
-        // Labels L / R
-        g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
-        g.setColour(Palette::textDim);
-        g.drawText("L", inner.withHeight(11.0f), juce::Justification::centredLeft);
-        g.drawText("R", inner.withTop(inner.getBottom() - 11.0f), juce::Justification::centredLeft);
+        g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+        g.setColour(Palette::textDim());
+        g.drawText("L", inner.withHeight(13.0f), juce::Justification::centredLeft);
+        g.drawText("R", inner.withTop(inner.getBottom() - 13.0f), juce::Justification::centredLeft);
 
         const float alpha = isBypassed ? 0.25f : 1.0f;
         const float maxTimeWindowMs = 2000.0f;
 
-        // Dry impulse bar at x = 0
-        const float x0 = inner.getX() + 14.0f;
-        const float availW = inner.getWidth() - 18.0f;
-        g.setColour(Palette::textPrimary.withAlpha(0.7f * alpha));
-        g.fillRoundedRectangle(x0 - 1.5f, inner.getY() + 3.0f, 3.0f, inner.getHeight() - 6.0f, 1.5f);
+        const float x0 = inner.getX() + 18.0f;
+        const float availW = inner.getWidth() - 24.0f;
+        g.setColour(Palette::textPrimary().withAlpha(0.75f * alpha));
+        g.fillRoundedRectangle(x0 - 2.0f, inner.getY() + 4.0f, 4.0f, inner.getHeight() - 8.0f, 2.0f);
 
-        // Decaying echo taps (boost visual legibility so low mix values still clearly preview timing)
         float amp = juce::jlimit(0.45f, 1.0f, 0.35f + mix * 0.65f);
         for (int tap = 1; tap <= 10; ++tap)
         {
             const float tMs = timeMs * static_cast<float>(tap);
-            if (tMs > maxTimeWindowMs)
-                break;
+            if (tMs > maxTimeWindowMs) break;
 
             const float normX = tMs / maxTimeWindowMs;
             const float x = x0 + normX * availW;
             const float barH = (inner.getHeight() * 0.44f) * amp;
-
             const float glowBoost = 0.78f + 0.22f * wetActivity;
-            const auto tapCol = Palette::accentEcho.brighter(0.15f).withAlpha(juce::jlimit(0.28f, 1.0f, amp * glowBoost) * alpha);
+            const auto tapCol = Palette::accentEcho().withAlpha(juce::jlimit(0.32f, 1.0f, amp * glowBoost) * alpha);
 
             if (isPingPong)
             {
                 const bool topChannel = (tap % 2 == 1);
                 const float yStart = topChannel ? (midY - barH) : midY;
-                g.setColour(tapCol.withAlpha(0.25f * alpha));
-                g.fillRoundedRectangle(x - 4.0f, yStart, 8.0f, barH, 3.0f);
+                g.setColour(tapCol.withAlpha(0.24f * alpha));
+                g.fillRoundedRectangle(x - 5.0f, yStart, 10.0f, barH, 3.0f);
                 g.setColour(tapCol);
-                g.fillRoundedRectangle(x - 1.75f, yStart, 3.5f, barH, 1.75f);
+                g.fillRoundedRectangle(x - 2.2f, yStart, 4.4f, barH, 2.0f);
             }
             else
             {
-                g.setColour(tapCol.withAlpha(0.25f * alpha));
-                g.fillRoundedRectangle(x - 4.0f, midY - barH, 8.0f, barH * 2.0f, 3.0f);
+                g.setColour(tapCol.withAlpha(0.24f * alpha));
+                g.fillRoundedRectangle(x - 5.0f, midY - barH, 10.0f, barH * 2.0f, 3.0f);
                 g.setColour(tapCol);
-                g.fillRoundedRectangle(x - 1.75f, midY - barH, 3.5f, barH * 2.0f, 1.75f);
+                g.fillRoundedRectangle(x - 2.2f, midY - barH, 4.4f, barH * 2.0f, 2.0f);
             }
 
             amp *= fb;
-            if (amp < 0.04f)
-                break;
+            if (amp < 0.04f) break;
         }
 
-        // Delay ms readout badge top-right
-        g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        g.setColour(Palette::accentEcho.withAlpha(0.9f * alpha));
-        g.drawText(juce::String(timeMs, 0) + " ms", inner.withHeight(12.0f), juce::Justification::centredRight);
+        g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
+        g.setColour(Palette::accentEcho().withAlpha(0.95f * alpha));
+        g.drawText(juce::String(timeMs, 0) + " ms", inner.withHeight(14.0f), juce::Justification::centredRight);
     }
 
 private:

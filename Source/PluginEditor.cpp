@@ -3,11 +3,13 @@
 FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcessor& p)
     : AudioProcessorEditor(&p),
       processor(p),
-      inputTrimKnob(p.getAPVTS(), flux::ParamID::inputGain, "IN GAIN", flux::Palette::textPrimary),
-      outputTrimKnob(p.getAPVTS(), flux::ParamID::outputGain, "OUT GAIN", flux::Palette::textPrimary),
+      inputTrimKnob(p.getAPVTS(), flux::ParamID::inputGain, "IN GAIN", [] { return flux::Palette::textPrimary(); }),
+      outputTrimKnob(p.getAPVTS(), flux::ParamID::outputGain, "OUT GAIN", [] { return flux::Palette::textPrimary(); }),
       signalRail(p),
       quickMixStrip(p)
 {
+    flux::applyThemeColors(static_cast<flux::ThemeId>(processor.getSelectedThemeIndex()));
+    lookAndFeel.refreshThemeColours();
     setLookAndFeel(&lookAndFeel);
 
     // Preset selector
@@ -30,10 +32,35 @@ FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcesso
     };
     addAndMakeVisible(presetBox);
 
-    // Split Stage button (pin 2 modules side-by-side!)
+    // 3-Theme Switcher (Obsidian Neon / Arctic White / Blood Metal)
+    themeBox.addItemList(flux::getThemeNames(), 1);
+    themeBox.setSelectedId(processor.getSelectedThemeIndex() + 1, juce::dontSendNotification);
+    themeBox.setTooltip("Switch UI Color Theme (Obsidian Neon, Arctic White, Blood Metal)");
+    themeBox.onChange = [this]()
+    {
+        const int idx = juce::jlimit(0, 2, themeBox.getSelectedId() - 1);
+        processor.setSelectedThemeIndex(idx);
+        applyThemeSelection(static_cast<flux::ThemeId>(idx));
+    };
+    addAndMakeVisible(themeBox);
+
+    // GitHub Release Update Sniffer Pill
+    updatePillBtn.onClick = [this]()
+    {
+        if (updateChecker.getStatus() == flux::UpdateChecker::Status::UpdateAvailable)
+        {
+            juce::URL(updateChecker.getReleaseUrl()).launchInDefaultBrowser();
+        }
+        else
+        {
+            updateChecker.checkAsync();
+            refreshUpdatePill();
+        }
+    };
+    addAndMakeVisible(updatePillBtn);
+
+    // Split Stage toggle
     splitStageBtn.setClickingTogglesState(true);
-    splitStageBtn.setColour(juce::TextButton::buttonOnColourId, flux::Palette::accentComp.withAlpha(0.28f));
-    splitStageBtn.setColour(juce::TextButton::textColourOnId, flux::Palette::accentComp.brighter(0.25f));
     splitStageBtn.setTooltip("Pin two modules side-by-side in the Hero Stage");
     splitStageBtn.onClick = [this]()
     {
@@ -83,9 +110,14 @@ FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcesso
     };
 
     syncStageVisibility();
+    applyThemeSelection(static_cast<flux::ThemeId>(processor.getSelectedThemeIndex()));
+
+    // Start non-blocking background check against GitHub latest release!
+    updateChecker.checkAsync();
+    refreshUpdatePill();
 
     setResizable(true, true);
-    setResizeLimits(1040, 660, 1800, 1100);
+    setResizeLimits(1060, 660, 1800, 1100);
     setSize(1240, 760);
 
     startTimerHz(45);
@@ -95,6 +127,68 @@ FluxRackAudioProcessorEditor::~FluxRackAudioProcessorEditor()
 {
     stopTimer();
     setLookAndFeel(nullptr);
+}
+
+void FluxRackAudioProcessorEditor::applyThemeSelection(flux::ThemeId id)
+{
+    flux::applyThemeColors(id);
+    lookAndFeel.refreshThemeColours();
+
+    splitStageBtn.setColour(juce::TextButton::buttonColourId, flux::Palette::bgPanelLight());
+    splitStageBtn.setColour(juce::TextButton::textColourOffId, flux::Palette::textMuted());
+    splitStageBtn.setColour(juce::TextButton::buttonOnColourId, flux::Palette::accentComp().withAlpha(0.26f));
+    splitStageBtn.setColour(juce::TextButton::textColourOnId, flux::Palette::accentComp());
+
+    inputTrimKnob.refreshTheme();
+    outputTrimKnob.refreshTheme();
+    signalRail.refreshTheme();
+    quickMixStrip.refreshTheme();
+    for (auto& st : stages)
+        st->refreshTheme();
+
+    lastUpdateStatus = -1;
+    refreshUpdatePill();
+    sendLookAndFeelChange();
+    repaint();
+}
+
+void FluxRackAudioProcessorEditor::refreshUpdatePill()
+{
+    const auto st = updateChecker.getStatus();
+    if (static_cast<int>(st) == lastUpdateStatus)
+        return;
+    lastUpdateStatus = static_cast<int>(st);
+
+    if (st == flux::UpdateChecker::Status::UpdateAvailable)
+    {
+        const auto tag = updateChecker.getLatestTag();
+        updatePillBtn.setButtonText("UPDATE " + tag);
+        updatePillBtn.setColour(juce::TextButton::buttonColourId, flux::Palette::accentAmp().withAlpha(0.26f));
+        updatePillBtn.setColour(juce::TextButton::textColourOffId, flux::Palette::accentAmp());
+        updatePillBtn.setTooltip("New FluxRack release " + tag + " available on GitHub! Click to open download page.");
+    }
+    else if (st == flux::UpdateChecker::Status::Checking)
+    {
+        updatePillBtn.setButtonText("CHECKING...");
+        updatePillBtn.setColour(juce::TextButton::buttonColourId, flux::Palette::bgPanelLight());
+        updatePillBtn.setColour(juce::TextButton::textColourOffId, flux::Palette::textMuted());
+        updatePillBtn.setTooltip("Checking github.com/honkamies/FluxRack for newer releases...");
+    }
+    else if (st == flux::UpdateChecker::Status::UpToDate)
+    {
+        updatePillBtn.setButtonText("v" JucePlugin_VersionString " OK");
+        updatePillBtn.setColour(juce::TextButton::buttonColourId, flux::Palette::accentGate().withAlpha(0.14f));
+        updatePillBtn.setColour(juce::TextButton::textColourOffId, flux::Palette::accentGate());
+        updatePillBtn.setTooltip("FluxRack v" JucePlugin_VersionString " is up to date! Click to re-check GitHub.");
+    }
+    else
+    {
+        updatePillBtn.setButtonText("v" JucePlugin_VersionString);
+        updatePillBtn.setColour(juce::TextButton::buttonColourId, flux::Palette::bgPanelLight());
+        updatePillBtn.setColour(juce::TextButton::textColourOffId, flux::Palette::textMuted());
+        updatePillBtn.setTooltip("FluxRack v" JucePlugin_VersionString " (offline or check pending). Click to check GitHub for updates.");
+    }
+    updatePillBtn.repaint();
 }
 
 void FluxRackAudioProcessorEditor::syncStageVisibility()
@@ -123,31 +217,37 @@ void FluxRackAudioProcessorEditor::syncStageVisibility()
 void FluxRackAudioProcessorEditor::paint(juce::Graphics& g)
 {
     auto b = getLocalBounds().toFloat();
-    juce::ColourGradient bg(flux::Palette::bgPanel.darker(0.32f), b.getCentreX(), 0.0f,
-                            flux::Palette::bgDeep, b.getCentreX(), b.getBottom(), false);
-    g.setGradientFill(bg);
-    g.fillRect(b);
+    if (flux::currentTheme().isLight)
+    {
+        g.setColour(flux::Palette::bgDeep());
+        g.fillRect(b);
+    }
+    else
+    {
+        juce::ColourGradient bg(flux::Palette::bgPanel().darker(0.32f), b.getCentreX(), 0.0f,
+                                flux::Palette::bgDeep(), b.getCentreX(), b.getBottom(), false);
+        g.setGradientFill(bg);
+        g.fillRect(b);
+    }
 
-    // Top Header Bar
     auto topBar = getLocalBounds().removeFromTop(60).toFloat();
-    g.setColour(flux::Palette::bgPanel.darker(0.22f));
+    g.setColour(flux::currentTheme().isLight ? flux::Palette::bgPanel() : flux::Palette::bgPanel().darker(0.22f));
     g.fillRect(topBar);
-    g.setColour(flux::Palette::borderSubtle);
+    g.setColour(flux::Palette::borderSubtle());
     g.drawHorizontalLine(static_cast<int>(topBar.getBottom()) - 1, 0.0f, b.getWidth());
 
-    // Brand Logo
-    auto logo = topBar.reduced(14.0f, 6.0f).removeFromLeft(220.0f);
+    auto logo = topBar.reduced(14.0f, 6.0f).removeFromLeft(210.0f);
     g.setFont(juce::FontOptions(20.0f, juce::Font::bold));
-    g.setColour(flux::Palette::textPrimary);
+    g.setColour(flux::Palette::textPrimary());
     g.drawText("FLUX", logo.withWidth(54.0f), juce::Justification::centredLeft);
-    g.setColour(flux::Palette::accentComp);
+    g.setColour(flux::Palette::accentComp());
     g.drawText("RACK", logo.withTrimmedLeft(51.0f).withWidth(60.0f), juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
-    g.setColour(flux::Palette::accentAmp);
-    g.drawText("2.0", logo.withTrimmedLeft(112.0f).withWidth(32.0f), juce::Justification::centredLeft);
+    g.setColour(flux::Palette::accentAmp());
+    g.drawText("2.1", logo.withTrimmedLeft(112.0f).withWidth(32.0f), juce::Justification::centredLeft);
 
     g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
-    g.setColour(flux::Palette::textMuted);
+    g.setColour(flux::Palette::textMuted());
     g.drawText("EXPANDABLE MODULAR STUDIO RACK", logo.withTrimmedTop(28.0f), juce::Justification::centredLeft);
 }
 
@@ -157,16 +257,20 @@ void FluxRackAudioProcessorEditor::resized()
 
     // 1. Header Bar (60 px)
     auto hdr = area.removeFromTop(60).reduced(12, 4);
-    hdr.removeFromLeft(220); // Logo
+    hdr.removeFromLeft(210); // Logo
 
     auto trimBox = hdr.removeFromRight(132);
     inputTrimKnob.setBounds(trimBox.removeFromLeft(64));
     outputTrimKnob.setBounds(trimBox.reduced(2, 0));
 
-    hdr.removeFromRight(10);
-    splitStageBtn.setBounds(hdr.removeFromRight(106).withSizeKeepingCentre(106, 28));
-    hdr.removeFromRight(10);
-    presetBox.setBounds(hdr.removeFromRight(230).withSizeKeepingCentre(230, 28));
+    hdr.removeFromRight(8);
+    splitStageBtn.setBounds(hdr.removeFromRight(98).withSizeKeepingCentre(98, 28));
+    hdr.removeFromRight(8);
+    themeBox.setBounds(hdr.removeFromRight(170).withSizeKeepingCentre(170, 28));
+    hdr.removeFromRight(8);
+    presetBox.setBounds(hdr.removeFromRight(210).withSizeKeepingCentre(210, 28));
+    hdr.removeFromRight(8);
+    updatePillBtn.setBounds(hdr.removeFromLeft(112).withSizeKeepingCentre(112, 26));
 
     auto body = area.reduced(10, 8);
 
@@ -184,7 +288,7 @@ void FluxRackAudioProcessorEditor::resized()
     quickMixStrip.setBounds(body.removeFromBottom(64));
     body.removeFromBottom(8);
 
-    // 5. Center Morphing Hero Stage (Full width OR 2-Module Split Stage!)
+    // 5. Center Morphing Hero Stage
     const bool showTwo = splitStageEnabled && (secondaryStageId != primaryStageId);
     if (showTwo)
     {
@@ -206,6 +310,7 @@ void FluxRackAudioProcessorEditor::timerCallback()
     inputMeter.updateLevels(inM.peakL.load(), inM.peakR.load(), inM.rmsL.load(), inM.rmsR.load());
     outputMeter.updateLevels(outM.peakL.load(), outM.peakR.load(), outM.rmsL.load(), outM.rmsR.load());
 
+    refreshUpdatePill();
     signalRail.refresh();
     quickMixStrip.refresh();
 
