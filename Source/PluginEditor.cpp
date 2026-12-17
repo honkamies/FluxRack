@@ -3,14 +3,10 @@
 FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcessor& p)
     : AudioProcessorEditor(&p),
       processor(p),
-      signalChainBar(p),
       inputTrimKnob(p.getAPVTS(), flux::ParamID::inputGain, "IN GAIN", flux::Palette::textPrimary),
       outputTrimKnob(p.getAPVTS(), flux::ParamID::outputGain, "OUT GAIN", flux::Palette::textPrimary),
-      compVisualWindow(p),
-      gatePanel(p),
-      compPanel(p),
-      totalPanel(p),
-      echoPanel(p)
+      signalRail(p),
+      quickMixStrip(p)
 {
     setLookAndFeel(&lookAndFeel);
 
@@ -18,7 +14,6 @@ FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcesso
     const auto& presets = flux::getFactoryPresets();
     for (size_t i = 0; i < presets.size(); ++i)
         presetBox.addItem(presets[i].name, static_cast<int>(i) + 1);
-
     presetBox.setSelectedId(processor.getCurrentPresetIndex() + 1, juce::dontSendNotification);
     presetBox.onChange = [this]()
     {
@@ -26,26 +21,72 @@ FluxRackAudioProcessorEditor::FluxRackAudioProcessorEditor(FluxRackAudioProcesso
         if (idx >= 0)
         {
             processor.applyFactoryPreset(idx);
-            signalChainBar.repaint();
+            primaryStageId = processor.getSelectedModule();
+            syncStageVisibility();
+            signalRail.refresh();
+            quickMixStrip.refresh();
+            resized();
         }
     };
     addAndMakeVisible(presetBox);
-    addAndMakeVisible(signalChainBar);
+
+    // Split Stage button (pin 2 modules side-by-side!)
+    splitStageBtn.setClickingTogglesState(true);
+    splitStageBtn.setColour(juce::TextButton::buttonOnColourId, flux::Palette::accentComp.withAlpha(0.28f));
+    splitStageBtn.setColour(juce::TextButton::textColourOnId, flux::Palette::accentComp.brighter(0.25f));
+    splitStageBtn.setTooltip("Pin two modules side-by-side in the Hero Stage");
+    splitStageBtn.onClick = [this]()
+    {
+        splitStageEnabled = splitStageBtn.getToggleState();
+        syncStageVisibility();
+        resized();
+    };
+    addAndMakeVisible(splitStageBtn);
+
     addAndMakeVisible(inputTrimKnob);
     addAndMakeVisible(outputTrimKnob);
-
     addAndMakeVisible(inputMeter);
     addAndMakeVisible(outputMeter);
-    addAndMakeVisible(compVisualWindow);
+    addAndMakeVisible(signalRail);
+    addAndMakeVisible(quickMixStrip);
 
-    addAndMakeVisible(gatePanel);
-    addAndMakeVisible(compPanel);
-    addAndMakeVisible(totalPanel);
-    addAndMakeVisible(echoPanel);
+    // Instantiate all 8 Morphing Hero Stages
+    stages[static_cast<size_t>(flux::ModuleId::Gate)]        = std::make_unique<flux::GateStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::Eq)]          = std::make_unique<flux::EqStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::FocusComp)]   = std::make_unique<flux::FocusCompStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::GuitarAmp)]   = std::make_unique<flux::GuitarAmpStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::DeEsser)]     = std::make_unique<flux::DeEsserStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::TotalSteady)] = std::make_unique<flux::TotalSteadyStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::EchoDelay)]   = std::make_unique<flux::EchoStage>(p);
+    stages[static_cast<size_t>(flux::ModuleId::Reverb)]      = std::make_unique<flux::ReverbStage>(p);
+
+    for (auto& st : stages)
+        addChildComponent(*st);
+
+    primaryStageId = processor.getSelectedModule();
+
+    signalRail.onModuleSelected = [this](flux::ModuleId id)
+    {
+        if (id != primaryStageId)
+            secondaryStageId = primaryStageId;
+        primaryStageId = id;
+        syncStageVisibility();
+        resized();
+    };
+    signalRail.onRackChanged = [this]()
+    {
+        primaryStageId = processor.getSelectedModule();
+        syncStageVisibility();
+        signalRail.refresh();
+        quickMixStrip.refresh();
+        resized();
+    };
+
+    syncStageVisibility();
 
     setResizable(true, true);
-    setResizeLimits(1000, 660, 1760, 1100);
-    setSize(1200, 760);
+    setResizeLimits(1040, 660, 1800, 1100);
+    setSize(1240, 760);
 
     startTimerHz(45);
 }
@@ -56,104 +97,121 @@ FluxRackAudioProcessorEditor::~FluxRackAudioProcessorEditor()
     setLookAndFeel(nullptr);
 }
 
+void FluxRackAudioProcessorEditor::syncStageVisibility()
+{
+    const auto rack = processor.getActiveRack();
+    if (!processor.isModuleInRack(primaryStageId) && !rack.empty())
+        primaryStageId = rack.front();
+
+    if (secondaryStageId == primaryStageId || !processor.isModuleInRack(secondaryStageId))
+    {
+        for (auto m : rack)
+        {
+            if (m != primaryStageId) { secondaryStageId = m; break; }
+        }
+    }
+
+    const bool showTwo = splitStageEnabled && (secondaryStageId != primaryStageId);
+    for (int i = 0; i < flux::kNumModules; ++i)
+    {
+        const auto id = static_cast<flux::ModuleId>(i);
+        const bool vis = (id == primaryStageId) || (showTwo && id == secondaryStageId);
+        stages[static_cast<size_t>(i)]->setVisible(vis);
+    }
+}
+
 void FluxRackAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    // Deep dark studio background with subtle radial sheen
     auto b = getLocalBounds().toFloat();
-    juce::ColourGradient bg(flux::Palette::bgPanel.darker(0.35f), b.getCentreX(), 0.0f,
+    juce::ColourGradient bg(flux::Palette::bgPanel.darker(0.32f), b.getCentreX(), 0.0f,
                             flux::Palette::bgDeep, b.getCentreX(), b.getBottom(), false);
     g.setGradientFill(bg);
     g.fillRect(b);
 
-    // Top header strip background
-    auto topBar = getLocalBounds().removeFromTop(68).toFloat();
-    g.setColour(flux::Palette::bgPanel.darker(0.25f));
+    // Top Header Bar
+    auto topBar = getLocalBounds().removeFromTop(60).toFloat();
+    g.setColour(flux::Palette::bgPanel.darker(0.22f));
     g.fillRect(topBar);
     g.setColour(flux::Palette::borderSubtle);
     g.drawHorizontalLine(static_cast<int>(topBar.getBottom()) - 1, 0.0f, b.getWidth());
 
-    // Brand Logo (top-left)
-    auto logoArea = topBar.reduced(14.0f, 8.0f).removeFromLeft(190.0f);
+    // Brand Logo
+    auto logo = topBar.reduced(14.0f, 6.0f).removeFromLeft(220.0f);
     g.setFont(juce::FontOptions(20.0f, juce::Font::bold));
     g.setColour(flux::Palette::textPrimary);
-    g.drawText("FLUX", logoArea.withWidth(56.0f), juce::Justification::centredLeft);
+    g.drawText("FLUX", logo.withWidth(54.0f), juce::Justification::centredLeft);
     g.setColour(flux::Palette::accentComp);
-    g.drawText("RACK", logoArea.withTrimmedLeft(52.0f), juce::Justification::centredLeft);
+    g.drawText("RACK", logo.withTrimmedLeft(51.0f).withWidth(60.0f), juce::Justification::centredLeft);
+    g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
+    g.setColour(flux::Palette::accentAmp);
+    g.drawText("2.0", logo.withTrimmedLeft(112.0f).withWidth(32.0f), juce::Justification::centredLeft);
 
-    g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
-    g.setColour(flux::Palette::textMuted);
-    g.drawText("MODULAR DYNAMICS & SPACE", logoArea.withTrimmedTop(26.0f), juce::Justification::centredLeft);
-
-    // Subtle chain label above SignalChainBar
-    auto chainLbl = signalChainBar.getBounds().toFloat().translated(0.0f, -13.0f).withHeight(12.0f);
     g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
-    g.setColour(flux::Palette::textDim);
-    g.drawText("SIGNAL CHAIN ORDER  (Click < > to reorder modules)", chainLbl, juce::Justification::centred);
+    g.setColour(flux::Palette::textMuted);
+    g.drawText("EXPANDABLE MODULAR STUDIO RACK", logo.withTrimmedTop(28.0f), juce::Justification::centredLeft);
 }
 
 void FluxRackAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds();
 
-    // Top Header Bar (68 px)
-    auto header = area.removeFromTop(68).reduced(12, 4);
-    header.removeFromLeft(194); // Reserved for FLUXRACK logo
+    // 1. Header Bar (60 px)
+    auto hdr = area.removeFromTop(60).reduced(12, 4);
+    hdr.removeFromLeft(220); // Logo
 
-    auto rightTrim = header.removeFromRight(136);
-    inputTrimKnob.setBounds(rightTrim.removeFromLeft(66));
-    outputTrimKnob.setBounds(rightTrim.reduced(2, 0));
+    auto trimBox = hdr.removeFromRight(132);
+    inputTrimKnob.setBounds(trimBox.removeFromLeft(64));
+    outputTrimKnob.setBounds(trimBox.reduced(2, 0));
 
-    header.removeFromRight(10);
-    presetBox.setBounds(header.removeFromRight(185).withSizeKeepingCentre(185, 28));
+    hdr.removeFromRight(10);
+    splitStageBtn.setBounds(hdr.removeFromRight(106).withSizeKeepingCentre(106, 28));
+    hdr.removeFromRight(10);
+    presetBox.setBounds(hdr.removeFromRight(230).withSizeKeepingCentre(230, 28));
 
-    header.removeFromRight(12);
-    signalChainBar.setBounds(header.withTrimmedTop(14).reduced(2, 4));
+    auto body = area.reduced(10, 8);
 
-    // Main Content Area
-    auto mainArea = area.reduced(10, 10);
+    // 2. Left & Right Edge Stereo Meters
+    inputMeter.setBounds(body.removeFromLeft(34));
+    body.removeFromLeft(8);
+    outputMeter.setBounds(body.removeFromRight(34));
+    body.removeFromRight(8);
 
-    // Left & Right Stereo Edge Meters
-    inputMeter.setBounds(mainArea.removeFromLeft(36));
-    mainArea.removeFromLeft(8);
-    outputMeter.setBounds(mainArea.removeFromRight(36));
-    mainArea.removeFromRight(8);
+    // 3. Expandable Signal Rail (66 px)
+    signalRail.setBounds(body.removeFromTop(66));
+    body.removeFromTop(4);
 
-    // Top half: Centerpiece Visual Compressor Window (~46% height)
-    const int visHeight = juce::jmax(230, static_cast<int>(mainArea.getHeight() * 0.46f));
-    compVisualWindow.setBounds(mainArea.removeFromTop(visHeight));
-    mainArea.removeFromTop(10);
+    // 4. Bottom Quick Mix Strip (64 px)
+    quickMixStrip.setBounds(body.removeFromBottom(64));
+    body.removeFromBottom(8);
 
-    // Bottom half: 4 Modular Cards side-by-side
-    const int gap = 10;
-    const int totalGaps = gap * 3;
-    const int availW = mainArea.getWidth() - totalGaps;
-
-    // Slight weight toward Focus Comp (7 knobs) and Echo Delay (6 knobs + tap display)
-    const int wGate  = static_cast<int>(availW * 0.24f);
-    const int wComp  = static_cast<int>(availW * 0.27f);
-    const int wTotal = static_cast<int>(availW * 0.22f);
-
-    gatePanel.setBounds(mainArea.removeFromLeft(wGate));
-    mainArea.removeFromLeft(gap);
-    compPanel.setBounds(mainArea.removeFromLeft(wComp));
-    mainArea.removeFromLeft(gap);
-    totalPanel.setBounds(mainArea.removeFromLeft(wTotal));
-    mainArea.removeFromLeft(gap);
-    echoPanel.setBounds(mainArea);
+    // 5. Center Morphing Hero Stage (Full width OR 2-Module Split Stage!)
+    const bool showTwo = splitStageEnabled && (secondaryStageId != primaryStageId);
+    if (showTwo)
+    {
+        const int halfW = (body.getWidth() - 10) / 2;
+        stages[static_cast<size_t>(primaryStageId)]->setBounds(body.removeFromLeft(halfW));
+        body.removeFromLeft(10);
+        stages[static_cast<size_t>(secondaryStageId)]->setBounds(body);
+    }
+    else
+    {
+        stages[static_cast<size_t>(primaryStageId)]->setBounds(body);
+    }
 }
 
 void FluxRackAudioProcessorEditor::timerCallback()
 {
     const auto& inM  = processor.getInputMeter();
     const auto& outM = processor.getOutputMeter();
-
     inputMeter.updateLevels(inM.peakL.load(), inM.peakR.load(), inM.rmsL.load(), inM.rmsR.load());
     outputMeter.updateLevels(outM.peakL.load(), outM.peakR.load(), outM.rmsL.load(), outM.rmsR.load());
 
-    compVisualWindow.updateFromAudio();
-    gatePanel.updateMeters();
-    compPanel.updateMeters();
-    totalPanel.updateMeters();
-    echoPanel.updateMeters();
-    signalChainBar.repaint();
+    signalRail.refresh();
+    quickMixStrip.refresh();
+
+    if (stages[static_cast<size_t>(primaryStageId)]->isVisible())
+        stages[static_cast<size_t>(primaryStageId)]->updateLiveVisuals();
+    if (splitStageEnabled && secondaryStageId != primaryStageId
+        && stages[static_cast<size_t>(secondaryStageId)]->isVisible())
+        stages[static_cast<size_t>(secondaryStageId)]->updateLiveVisuals();
 }

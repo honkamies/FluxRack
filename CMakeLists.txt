@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(FluxRack VERSION 1.0.0 LANGUAGES C CXX)
+project(FluxRack VERSION 2.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,7 +16,6 @@ if (APPLE)
     endif()
 endif()
 
-# Use local third_party/JUCE if available, otherwise fetch JUCE 8.0.15 cleanly (e.g. on macOS / CI)
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/JUCE/CMakeLists.txt")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/JUCE")
 else()
@@ -48,7 +47,7 @@ juce_add_plugin(FluxRack
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
-    VST3_CATEGORIES "Fx" "Dynamics" "Delay"
+    VST3_CATEGORIES "Fx" "Dynamics" "Distortion" "Delay" "Reverb"
     AU_MAIN_TYPE kAudioUnitType_Effect
     VST3_AUTO_MANIFEST FALSE
 )
@@ -62,14 +61,19 @@ target_sources(FluxRack
         Source/Parameters.h
         Source/DSP/DspUtils.h
         Source/DSP/NoiseGateModule.h
+        Source/DSP/ParametricEqModule.h
         Source/DSP/FocusCompModule.h
+        Source/DSP/GuitarAmpModule.h
+        Source/DSP/DeEsserModule.h
         Source/DSP/TotalLevelerModule.h
         Source/DSP/EchoDelayModule.h
+        Source/DSP/SpaceReverbModule.h
         Source/UI/FluxLookAndFeel.h
         Source/UI/RotaryKnob.h
         Source/UI/MeterComponents.h
         Source/UI/CompressorVisualWindow.h
-        Source/UI/ModulePanels.h
+        Source/UI/ModuleStages.h
+        Source/UI/ModularRackChrome.h
 )
 
 target_include_directories(FluxRack
@@ -88,6 +92,7 @@ target_compile_definitions(FluxRack
 target_link_libraries(FluxRack
     PRIVATE
         juce::juce_audio_utils
+        juce::juce_audio_formats
         juce::juce_audio_processors
         juce::juce_dsp
         juce::juce_gui_basics
@@ -98,15 +103,19 @@ target_link_libraries(FluxRack
         juce::juce_recommended_warning_flags
 )
 
-# Automated headless DSP verification target
+# Automated headless DSP verification target (all 8 modules!)
 add_executable(FluxRackDspTests
     Tests/DspSmokeTest.cpp
     Source/Parameters.h
     Source/DSP/DspUtils.h
     Source/DSP/NoiseGateModule.h
+    Source/DSP/ParametricEqModule.h
     Source/DSP/FocusCompModule.h
+    Source/DSP/GuitarAmpModule.h
+    Source/DSP/DeEsserModule.h
     Source/DSP/TotalLevelerModule.h
     Source/DSP/EchoDelayModule.h
+    Source/DSP/SpaceReverbModule.h
 )
 
 target_include_directories(FluxRackDspTests
@@ -125,6 +134,7 @@ target_compile_definitions(FluxRackDspTests
 target_link_libraries(FluxRackDspTests
     PRIVATE
         juce::juce_audio_basics
+        juce::juce_audio_formats
         juce::juce_audio_processors
         juce::juce_dsp
         juce::juce_core

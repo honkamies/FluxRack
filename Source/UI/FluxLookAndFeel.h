@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "../Parameters.h"
 
 namespace flux
 {
@@ -19,11 +20,31 @@ namespace Palette
     inline const juce::Colour textDim      { 0xFF56637D };
 
     inline const juce::Colour accentGate   { 0xFF1EE3A8 }; // Emerald Teal
+    inline const juce::Colour accentEq     { 0xFF3B9EFF }; // Electric Blue
     inline const juce::Colour accentComp   { 0xFF29C7FF }; // Electric Cyan
     inline const juce::Colour accentGr     { 0xFFFF8A3D }; // Glowing Amber-Orange
+    inline const juce::Colour accentAmp    { 0xFFFF6A2B }; // Blazing Tube Orange
+    inline const juce::Colour accentDeEss  { 0xFFF472B6 }; // Rose Pink
     inline const juce::Colour accentTotal  { 0xFFFF5E73 }; // Coral Rose
     inline const juce::Colour accentGold   { 0xFFFFC24D }; // Warm Gold
     inline const juce::Colour accentEcho   { 0xFFA87BFF }; // Neon Violet
+    inline const juce::Colour accentReverb { 0xFF2DD4BF }; // Aqua Teal
+}
+
+inline juce::Colour getModuleAccent(ModuleId id) noexcept
+{
+    switch (id)
+    {
+        case ModuleId::Gate:        return Palette::accentGate;
+        case ModuleId::Eq:          return Palette::accentEq;
+        case ModuleId::FocusComp:   return Palette::accentComp;
+        case ModuleId::GuitarAmp:   return Palette::accentAmp;
+        case ModuleId::DeEsser:     return Palette::accentDeEss;
+        case ModuleId::TotalSteady: return Palette::accentTotal;
+        case ModuleId::EchoDelay:   return Palette::accentEcho;
+        case ModuleId::Reverb:      return Palette::accentReverb;
+        default:                    return Palette::accentComp;
+    }
 }
 
 class FluxLookAndFeel : public juce::LookAndFeel_V4
@@ -38,7 +59,7 @@ public:
         setColour(juce::ComboBox::arrowColourId, Palette::textMuted);
         setColour(juce::PopupMenu::backgroundColourId, Palette::bgPanel);
         setColour(juce::PopupMenu::textColourId, Palette::textPrimary);
-        setColour(juce::PopupMenu::highlightedBackgroundColourId, Palette::accentComp.withAlpha(0.22f));
+        setColour(juce::PopupMenu::highlightedBackgroundColourId, Palette::accentComp.withAlpha(0.24f));
         setColour(juce::PopupMenu::highlightedTextColourId, Palette::textPrimary);
         setColour(juce::TextButton::buttonColourId, Palette::bgPanelLight);
         setColour(juce::TextButton::buttonOnColourId, Palette::accentComp.withAlpha(0.28f));
@@ -51,7 +72,7 @@ public:
                           float rotaryEndAngle, juce::Slider& slider) override
     {
         const auto bounds = juce::Rectangle<float>(static_cast<float>(x), static_cast<float>(y),
-                                                   static_cast<float>(width), static_cast<float>(height)).reduced(4.0f);
+                                                   static_cast<float>(width), static_cast<float>(height)).reduced(3.5f);
         const float radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
         const float cx = bounds.getCentreX();
         const float cy = bounds.getCentreY();
@@ -61,13 +82,11 @@ public:
         const bool enabled = slider.isEnabled();
         const float alpha = enabled ? 1.0f : 0.35f;
 
-        // Background track arc
         juce::Path trackArc;
         trackArc.addCentredArc(cx, cy, arcRadius, arcRadius, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
         g.setColour(Palette::borderSubtle.withAlpha(0.9f * alpha));
         g.strokePath(trackArc, juce::PathStrokeType(3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // Active glowing value arc
         const float angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
         if (sliderPosProportional > 0.002f)
         {
@@ -79,18 +98,15 @@ public:
             g.strokePath(valueArc, juce::PathStrokeType(3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
-        // Knob metallic body
         const float knobR = radius * 0.72f;
         juce::ColourGradient bodyGrad(juce::Colour(0xFF273146), cx, cy - knobR,
                                       juce::Colour(0xFF111622), cx, cy + knobR, false);
         g.setGradientFill(bodyGrad);
         g.fillEllipse(cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f);
 
-        // Subtle rim border
         g.setColour((slider.isMouseOverOrDragging() ? accent.withAlpha(0.75f) : Palette::borderBright).withAlpha(alpha));
         g.drawEllipse(cx - knobR, cy - knobR, knobR * 2.0f, knobR * 2.0f, 1.2f);
 
-        // Pointer indicator line
         juce::Path pointer;
         const float pLen = knobR * 0.56f;
         const float pThick = 2.4f;
@@ -107,13 +123,8 @@ public:
     {
         auto bounds = button.getLocalBounds().toFloat().reduced(0.5f);
         const float corner = juce::jmin(6.0f, bounds.getHeight() * 0.35f);
-
-        auto base = backgroundColour;
-        if (shouldDrawButtonAsDown)
-            base = base.brighter(0.15f);
-        else if (shouldDrawButtonAsHighlighted)
-            base = base.brighter(0.08f);
-
+        auto base = shouldDrawButtonAsDown ? backgroundColour.brighter(0.15f)
+                                           : (shouldDrawButtonAsHighlighted ? backgroundColour.brighter(0.08f) : backgroundColour);
         g.setColour(base);
         g.fillRoundedRectangle(bounds, corner);
 
@@ -133,7 +144,6 @@ public:
         g.setColour(box.findColour(juce::ComboBox::outlineColourId));
         g.drawRoundedRectangle(bounds, 6.0f, 1.0f);
 
-        // Draw subtle chevron
         const float cx = static_cast<float>(width) - 13.0f;
         const float cy = static_cast<float>(height) * 0.5f;
         juce::Path arrow;

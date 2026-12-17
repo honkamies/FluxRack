@@ -4,11 +4,16 @@
 #include "Parameters.h"
 #include "DSP/DspUtils.h"
 #include "DSP/NoiseGateModule.h"
+#include "DSP/ParametricEqModule.h"
 #include "DSP/FocusCompModule.h"
+#include "DSP/GuitarAmpModule.h"
+#include "DSP/DeEsserModule.h"
 #include "DSP/TotalLevelerModule.h"
 #include "DSP/EchoDelayModule.h"
+#include "DSP/SpaceReverbModule.h"
 #include <array>
 #include <atomic>
+#include <vector>
 
 class FluxRackAudioProcessor : public juce::AudioProcessor
 {
@@ -42,80 +47,109 @@ public:
 
     juce::AudioProcessorValueTreeState& getAPVTS() noexcept { return apvts; }
 
-    // Modular Signal Chain Order
-    std::array<int, 4> getChainOrder() const noexcept;
-    void setChainOrder(const std::array<int, 4>& order) noexcept;
-    void moveModuleInChain(flux::ModuleId mod, int delta) noexcept;
+    // Dynamic Expandable Modular Rack (1..8 active modules in any order!)
+    std::vector<flux::ModuleId> getActiveRack() const;
+    void setActiveRack(const std::vector<flux::ModuleId>& modules);
+    bool isModuleInRack(flux::ModuleId id) const;
+    void addModuleToRack(flux::ModuleId id);
+    void removeModuleFromRack(flux::ModuleId id);
+    void moveModuleInRack(flux::ModuleId id, int delta);
+    uint32_t getRackRevision() const noexcept { return rackRevision.load(std::memory_order_relaxed); }
+
+    // Selected module(s) for Hero Stage & Split Stage
+    flux::ModuleId getSelectedModule() const noexcept { return static_cast<flux::ModuleId>(selectedModule.load(std::memory_order_relaxed)); }
+    void setSelectedModule(flux::ModuleId id) noexcept { selectedModule.store(static_cast<int>(id), std::memory_order_relaxed); }
+
+    // A / B Instant Compare
+    int getActiveABSlot() const noexcept { return activeABSlot.load(std::memory_order_relaxed); }
+    void switchABSlot(int targetSlot);
+    void copyAtoB();
+
+    // Custom Guitar Cabinet IR Loader (.wav / .aiff)
+    bool loadCustomAmpIr(const juce::File& irFile);
 
     // Presets
     void applyFactoryPreset(int presetIndex);
     int getCurrentPresetIndex() const noexcept { return currentPresetIndex.load(std::memory_order_relaxed); }
 
     // Live metering & visualization accessors (thread-safe)
-    const flux::StereoMeterState& getInputMeter() const noexcept  { return inputMeter; }
-    const flux::StereoMeterState& getOutputMeter() const noexcept { return outputMeter; }
-    const flux::NoiseGateModule& getGateModule() const noexcept   { return gateModule; }
-    const flux::FocusCompModule& getCompModule() const noexcept   { return compModule; }
+    const flux::StereoMeterState&   getInputMeter() const noexcept  { return inputMeter; }
+    const flux::StereoMeterState&   getOutputMeter() const noexcept { return outputMeter; }
+    const flux::NoiseGateModule&    getGateModule() const noexcept  { return gateModule; }
+    const flux::ParametricEqModule& getEqModule() const noexcept    { return eqModule; }
+    const flux::FocusCompModule&    getCompModule() const noexcept  { return compModule; }
+    const flux::GuitarAmpModule&    getAmpModule() const noexcept   { return ampModule; }
+    const flux::DeEsserModule&      getDeEssModule() const noexcept { return deEssModule; }
     const flux::TotalLevelerModule& getTotalModule() const noexcept { return totalModule; }
-    const flux::EchoDelayModule& getEchoModule() const noexcept   { return echoModule; }
+    const flux::EchoDelayModule&    getEchoModule() const noexcept  { return echoModule; }
+    const flux::SpaceReverbModule&  getRevModule() const noexcept   { return revModule; }
     double getCurrentSampleRate() const noexcept { return currentSampleRate.load(std::memory_order_relaxed); }
     double getLastHostBpm() const noexcept       { return lastHostBpm.load(std::memory_order_relaxed); }
 
 private:
+    juce::ValueTree captureFullStateTree();
+    void applyFullStateTree(const juce::ValueTree& tree);
+
     juce::AudioProcessorValueTreeState apvts;
 
-    // Cached raw atomic parameter pointers (zero-lookup on audio thread)
-    std::atomic<float>* pInputGain    = nullptr;
-    std::atomic<float>* pOutputGain   = nullptr;
+    // Cached raw atomic parameter pointers
+    std::atomic<float>* pInputGain = nullptr;
+    std::atomic<float>* pOutputGain = nullptr;
 
-    std::atomic<float>* pGateBypass   = nullptr;
-    std::atomic<float>* pGateThresh   = nullptr;
-    std::atomic<float>* pGateHyst     = nullptr;
-    std::atomic<float>* pGateAttack   = nullptr;
-    std::atomic<float>* pGateHold     = nullptr;
-    std::atomic<float>* pGateRelease  = nullptr;
-    std::atomic<float>* pGateRange    = nullptr;
+    std::atomic<float>* pGateBypass = nullptr, *pGateThresh = nullptr, *pGateHyst = nullptr,
+                      *pGateAttack = nullptr, *pGateHold = nullptr, *pGateRelease = nullptr, *pGateRange = nullptr;
 
-    std::atomic<float>* pCompBypass   = nullptr;
-    std::atomic<float>* pCompThresh   = nullptr;
-    std::atomic<float>* pCompRatio    = nullptr;
-    std::atomic<float>* pCompKnee     = nullptr;
-    std::atomic<float>* pCompAttack   = nullptr;
-    std::atomic<float>* pCompRelease  = nullptr;
-    std::atomic<float>* pCompMakeup   = nullptr;
-    std::atomic<float>* pCompMix      = nullptr;
-    std::atomic<float>* pCompLowFreq  = nullptr;
-    std::atomic<float>* pCompHighFreq = nullptr;
-    std::atomic<float>* pCompBandSolo = nullptr;
+    std::atomic<float>* pEqBypass = nullptr, *pEqHpf = nullptr, *pEqLowF = nullptr, *pEqLowG = nullptr,
+                      *pEqM1F = nullptr, *pEqM1G = nullptr, *pEqM1Q = nullptr,
+                      *pEqM2F = nullptr, *pEqM2G = nullptr, *pEqM2Q = nullptr,
+                      *pEqHiF = nullptr, *pEqHiG = nullptr;
 
-    std::atomic<float>* pTotalBypass  = nullptr;
-    std::atomic<float>* pTotalSteady  = nullptr;
-    std::atomic<float>* pTotalDrive   = nullptr;
-    std::atomic<float>* pTotalCeiling = nullptr;
-    std::atomic<float>* pTotalRelease = nullptr;
+    std::atomic<float>* pCompBypass = nullptr, *pCompThresh = nullptr, *pCompRatio = nullptr, *pCompKnee = nullptr,
+                      *pCompAttack = nullptr, *pCompRelease = nullptr, *pCompMakeup = nullptr, *pCompMix = nullptr,
+                      *pCompLowF = nullptr, *pCompHighF = nullptr, *pCompSolo = nullptr;
 
-    std::atomic<float>* pEchoBypass   = nullptr;
-    std::atomic<float>* pEchoSync     = nullptr;
-    std::atomic<float>* pEchoTimeMs   = nullptr;
-    std::atomic<float>* pEchoSyncDiv  = nullptr;
-    std::atomic<float>* pEchoFeedback = nullptr;
-    std::atomic<float>* pEchoMix      = nullptr;
-    std::atomic<float>* pEchoPingPong = nullptr;
-    std::atomic<float>* pEchoLowCut   = nullptr;
-    std::atomic<float>* pEchoHighCut  = nullptr;
-    std::atomic<float>* pEchoDuck     = nullptr;
+    std::atomic<float>* pAmpBypass = nullptr, *pAmpModel = nullptr, *pAmpTight = nullptr, *pAmpGain = nullptr,
+                      *pAmpBass = nullptr, *pAmpMid = nullptr, *pAmpTreble = nullptr, *pAmpPres = nullptr,
+                      *pAmpSag = nullptr, *pAmpCab = nullptr, *pAmpMaster = nullptr, *pAmpMix = nullptr;
 
+    std::atomic<float>* pDeBypass = nullptr, *pDeFreq = nullptr, *pDeThresh = nullptr, *pDeRange = nullptr, *pDeListen = nullptr;
+
+    std::atomic<float>* pTotalBypass = nullptr, *pTotalSteady = nullptr, *pTotalDrive = nullptr,
+                      *pTotalCeiling = nullptr, *pTotalRelease = nullptr;
+
+    std::atomic<float>* pEchoBypass = nullptr, *pEchoSync = nullptr, *pEchoTimeMs = nullptr, *pEchoSyncDiv = nullptr,
+                      *pEchoFb = nullptr, *pEchoMix = nullptr, *pEchoPP = nullptr,
+                      *pEchoLoCut = nullptr, *pEchoHiCut = nullptr, *pEchoDuck = nullptr;
+
+    std::atomic<float>* pRevBypass = nullptr, *pRevMode = nullptr, *pRevDecay = nullptr, *pRevPre = nullptr,
+                      *pRevDamp = nullptr, *pRevLoCut = nullptr, *pRevWidth = nullptr, *pRevDuck = nullptr, *pRevMix = nullptr;
+
+    // 8 Real-Time DSP Modules
     flux::NoiseGateModule    gateModule;
+    flux::ParametricEqModule eqModule;
     flux::FocusCompModule    compModule;
+    flux::GuitarAmpModule    ampModule;
+    flux::DeEsserModule      deEssModule;
     flux::TotalLevelerModule totalModule;
     flux::EchoDelayModule    echoModule;
+    flux::SpaceReverbModule  revModule;
 
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> smoothedInGain;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> smoothedOutGain;
 
-    std::array<std::atomic<int>, 4> chainOrder { 0, 1, 2, 3 };
+    // Lock-free active rack list (atomic count + atomic module IDs)
+    std::array<std::atomic<int>, flux::kNumModules> rackSlots {};
+    std::atomic<int> rackCount { 0 };
+    std::atomic<uint32_t> rackRevision { 1 };
+    std::atomic<int> selectedModule { static_cast<int>(flux::ModuleId::FocusComp) };
+
+    // A / B Snapshots
+    std::atomic<int> activeABSlot { 0 };
+    juce::ValueTree abSnapshots[2];
+    bool abInitialized[2] { false, false };
+
     std::atomic<int> currentPresetIndex { 0 };
-    std::atomic<double> currentSampleRate { 44100.0 };
+    std::atomic<double> currentSampleRate { 48000.0 };
     std::atomic<double> lastHostBpm { 120.0 };
 
     flux::StereoMeterState inputMeter;
