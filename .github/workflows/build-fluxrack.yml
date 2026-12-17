@@ -1,0 +1,123 @@
+name: Build & Release FluxRack (Windows x64 & macOS Apple Silicon)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos-apple-silicon:
+    name: macOS Apple Silicon (M-Series arm64) AU + VST3 + App
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Apple Silicon arm64)
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="11.0"
+
+      - name: Build AU, VST3, Standalone & DSP Tests
+        run: |
+          cmake --build build --config Release \
+            --target FluxRack_AU FluxRack_VST3 FluxRack_Standalone FluxRackDspTests \
+            --parallel "$(sysctl -n hw.ncpu)"
+
+      - name: Run Automated DSP Tests
+        run: ./build/FluxRackDspTests
+
+      - name: Ad-Hoc Sign & Package macOS Apple Silicon Release Zip
+        run: |
+          mkdir -p stage/FluxRack-macOS-AppleSilicon
+          cp -R build/FluxRack_artefacts/Release/AU/FluxRack.component stage/FluxRack-macOS-AppleSilicon/
+          cp -R build/FluxRack_artefacts/Release/VST3/FluxRack.vst3 stage/FluxRack-macOS-AppleSilicon/
+          cp -R build/FluxRack_artefacts/Release/Standalone/FluxRack.app stage/FluxRack-macOS-AppleSilicon/
+          cp README.md stage/FluxRack-macOS-AppleSilicon/
+          codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.component
+          codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.vst3
+          codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.app
+          mkdir -p release-assets
+          ditto -c -k --sequesterRsrc --keepParent stage/FluxRack-macOS-AppleSilicon release-assets/FluxRack-macOS-AppleSilicon-arm64-AU-VST3.zip
+          ls -lh release-assets/
+
+      - name: Upload macOS Apple Silicon Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluxRack-macOS-AppleSilicon-arm64-AU-VST3
+          path: release-assets/FluxRack-macOS-AppleSilicon-arm64-AU-VST3.zip
+
+  build-windows-x64:
+    name: Windows x64 VST3 + Standalone
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build VST3, Standalone & DSP Tests
+        run: cmake --build build --config Release --target FluxRack_VST3 FluxRack_Standalone FluxRackDspTests --parallel
+
+      - name: Run Automated DSP Tests
+        run: .\build\Release\FluxRackDspTests.exe
+
+      - name: Package Windows x64 Release Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path stage/FluxRack-Windows-x64/dist | Out-Null
+          Copy-Item -Recurse -Force build/FluxRack_artefacts/Release/VST3/FluxRack.vst3 stage/FluxRack-Windows-x64/dist/FluxRack.vst3
+          Copy-Item -Force build/FluxRack_artefacts/Release/Standalone/FluxRack.exe stage/FluxRack-Windows-x64/dist/FluxRack.exe
+          Copy-Item -Force install_vst3.bat stage/FluxRack-Windows-x64/install_vst3.bat
+          Copy-Item -Force README.md stage/FluxRack-Windows-x64/README.md
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          Compress-Archive -Path stage/FluxRack-Windows-x64 -DestinationPath release-assets/FluxRack-Windows-x64-VST3.zip -Force
+          Get-ChildItem release-assets
+
+      - name: Upload Windows x64 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluxRack-Windows-x64-VST3
+          path: release-assets/FluxRack-Windows-x64-VST3.zip
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [ build-macos-apple-silicon, build-windows-x64 ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS Apple Silicon Build
+        uses: actions/download-artifact@v4
+        with:
+          name: FluxRack-macOS-AppleSilicon-arm64-AU-VST3
+          path: assets
+
+      - name: Download Windows x64 Build
+        uses: actions/download-artifact@v4
+        with:
+          name: FluxRack-Windows-x64-VST3
+          path: assets
+
+      - name: Create GitHub Release with Windows & macOS Builds
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "FluxRack ${{ github.ref_name }}"
+          body: |
+            ## FluxRack — Modular Dynamics & Space Plugin (Noise Gate, Visual Focus Compressor, Total Steady Limiter & Echo Delay)
+
+            ### Downloads
+            - **Windows x64 (VST3 + Standalone):** `FluxRack-Windows-x64-VST3.zip` — unzip and right-click `install_vst3.bat` → **Run as administrator** (or copy `dist/FluxRack.vst3` to `C:\Program Files\Common Files\VST3\`).
+            - **macOS Apple Silicon M1/M2/M3/M4 (AU `.component` + VST3 + Standalone `.app`):** `FluxRack-macOS-AppleSilicon-arm64-AU-VST3.zip` — unzip and copy:
+              - `FluxRack.component` → `~/Library/Audio/Plug-Ins/Components/`
+              - `FluxRack.vst3` → `~/Library/Audio/Plug-Ins/VST3/`
+              *(If macOS Gatekeeper flags an unsigned download from the internet, run `xattr -cr ~/Library/Audio/Plug-Ins/Components/FluxRack.component ~/Library/Audio/Plug-Ins/VST3/FluxRack.vst3` in Terminal.)*
+          files: |
+            assets/*.zip

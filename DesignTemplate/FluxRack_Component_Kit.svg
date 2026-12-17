@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <rect width="900" height="520" fill="#0B0F17"/>
+  <text x="24" y="34" font-family="Segoe UI, Arial" font-size="18" font-weight="bold" fill="#F1F5F9">FLUXRACK — UI COMPONENT &amp; SKIN KIT</text>
+  <text x="24" y="54" font-family="Segoe UI, Arial" font-size="11" fill="#94A3B8">Customize any knob, button, meter, or card style here (or sketch your own full layout on FluxRack_Layout_Template.svg)</text>
+
+  <!-- Section 1: Rotary Knobs -->
+  <g id="Kit_Knobs">
+    <rect x="24" y="76" width="410" height="200" rx="10" fill="#121723" stroke="#334155"/>
+    <text x="40" y="100" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#29C7FF">ROTARY KNOBS (Standard 64px / Hero 84px / Mini 36px)</text>
+
+    <!-- Standard Knob Spec -->
+    <circle cx="96" cy="176" r="32" fill="none" stroke="#334155" stroke-width="4" stroke-dasharray="150 60" transform="rotate(135 96 176)"/>
+    <circle cx="96" cy="176" r="24" fill="#1E293B" stroke="#29C7FF" stroke-width="1.5"/>
+    <line x1="96" y1="176" x2="96" y2="156" stroke="#29C7FF" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="96" y="232" font-family="Segoe UI, Arial" font-size="10" fill="#CBD5E1" text-anchor="middle">Standard (64x64)</text>
+
+    <!-- Hero Knob Spec -->
+    <circle cx="220" cy="176" r="42" fill="none" stroke="#FF5E73" stroke-width="4" stroke-dasharray="180 90" transform="rotate(135 220 176)"/>
+    <circle cx="220" cy="176" r="32" fill="#1E293B" stroke="#FF5E73" stroke-width="1.5"/>
+    <line x1="220" y1="176" x2="236" y2="152" stroke="#FFC24D" stroke-width="3" stroke-linecap="round"/>
+    <text x="220" y="242" font-family="Segoe UI, Arial" font-size="10" fill="#CBD5E1" text-anchor="middle">Hero Knob (84x84)</text>
+
+    <!-- Mini Knob Spec -->
+    <circle cx="344" cy="176" r="18" fill="none" stroke="#E2E8F0" stroke-width="2.5"/>
+    <circle cx="344" cy="176" r="13" fill="#1E293B" stroke="#94A3B8" stroke-width="1"/>
+    <line x1="344" y1="176" x2="344" y2="165" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+    <text x="344" y="232" font-family="Segoe UI, Arial" font-size="10" fill="#CBD5E1" text-anchor="middle">Header Mini (36x36)</text>
+  </g>
+
+  <!-- Section 2: Buttons & Pills -->
+  <g id="Kit_Buttons">
+    <rect x="454" y="76" width="422" height="200" rx="10" fill="#121723" stroke="#334155"/>
+    <text x="470" y="100" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#A87CFF">TOGGLE BUTTONS, PILLS &amp; DROPDOWNS</text>
+
+    <rect x="476" y="124" width="60" height="26" rx="6" fill="#102C26" stroke="#1EE3A8" stroke-width="1.5"/>
+    <text x="506" y="141" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#1EE3A8" text-anchor="middle">ON</text>
+
+    <rect x="548" y="124" width="60" height="26" rx="6" fill="#0B0F17" stroke="#475569" stroke-width="1"/>
+    <text x="578" y="141" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle">OFF</text>
+
+    <rect x="624" y="124" width="90" height="26" rx="6" fill="#2E1F16" stroke="#FF8A3D" stroke-width="1.5"/>
+    <text x="669" y="141" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#FF8A3D" text-anchor="middle">SOLO BAND</text>
+
+    <rect x="728" y="124" width="110" height="26" rx="6" fill="#221936" stroke="#A87CFF" stroke-width="1.5"/>
+    <text x="783" y="141" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#A87CFF" text-anchor="middle">PING-PONG</text>
+
+    <!-- Dropdown -->
+    <rect x="476" y="172" width="210" height="30" rx="6" fill="#192030" stroke="#475569" stroke-width="1.2"/>
+    <text x="490" y="191" font-family="Segoe UI, Arial" font-size="11" fill="#E2E8F0">Init / Clean Vocal</text>
+    <text x="668" y="191" font-family="Segoe UI, Arial" font-size="11" fill="#94A3B8">v</text>
+
+    <!-- Signal Chain Pill -->
+    <rect x="476" y="218" width="160" height="34" rx="6" fill="#0D2230" stroke="#29C7FF" stroke-width="1.4"/>
+    <text x="556" y="239" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#29C7FF" text-anchor="middle">&lt;   2. COMP   &gt;</text>
+  </g>
+
+  <!-- Section 3: Color Palette Swatches -->
+  <g id="Kit_Colors">
+    <rect x="24" y="296" width="852" height="200" rx="10" fill="#121723" stroke="#334155"/>
+    <text x="40" y="320" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#F1F5F9">CURRENT COLOR PALETTE (Swap any hex colors to re-theme the whole plugin!)</text>
+
+    <rect x="44"  y="344" width="110" height="70" rx="8" fill="#0A0D13" stroke="#475569"/><text x="99"  y="432" font-family="Segoe UI, Arial" font-size="10" fill="#CBD5E1" text-anchor="middle">BG Deep #0A0D13</text>
+    <rect x="174" y="344" width="110" height="70" rx="8" fill="#121722" stroke="#475569"/><text x="229" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#CBD5E1" text-anchor="middle">Card BG #121722</text>
+    <rect x="304" y="344" width="110" height="70" rx="8" fill="#1EE3A8"/><text x="359" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#1EE3A8" text-anchor="middle">Gate #1EE3A8</text>
+    <rect x="434" y="344" width="110" height="70" rx="8" fill="#29C7FF"/><text x="489" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#29C7FF" text-anchor="middle">Comp #29C7FF</text>
+    <rect x="564" y="344" width="110" height="70" rx="8" fill="#FF8A3D"/><text x="619" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#FF8A3D" text-anchor="middle">GR / Zone #FF8A3D</text>
+    <rect x="694" y="344" width="76"  height="70" rx="8" fill="#FF5E73"/><text x="732" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#FF5E73" text-anchor="middle">Total</text>
+    <rect x="782" y="344" width="76"  height="70" rx="8" fill="#A87CFF"/><text x="820" y="432" font-family="Segoe UI, Arial" font-size="10" fill="#A87CFF" text-anchor="middle">Echo</text>
+
+    <text x="44" y="472" font-family="Segoe UI, Arial" font-size="10.5" fill="#94A3B8">Tip: You can edit the SVG layers in Figma / Inkscape / Illustrator / Affinity, OR draw over the transparent PNG in Photoshop / Krita / GIMP — then send me your image or SVG!</text>
+  </g>
+</svg>

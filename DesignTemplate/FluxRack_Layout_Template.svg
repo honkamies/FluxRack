@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <defs>
+    <pattern id="grid20" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1E293B" stroke-width="0.6"/>
+    </pattern>
+    <pattern id="grid100" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid20)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- LAYER 00: BACKGROUND & SNAP GRID (1200 x 760) -->
+  <g id="00_Background_And_Grid">
+    <rect x="0" y="0" width="1200" height="760" fill="#0B0F17"/>
+    <rect x="0" y="0" width="1200" height="760" fill="url(#grid100)" opacity="0.55"/>
+    <rect x="10" y="10" width="1180" height="740" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="6 4" opacity="0.5"/>
+  </g>
+
+  <!-- LAYER 01: TOP HEADER BAR (y: 0..68) -->
+  <g id="01_Header_Bar">
+    <rect x="0" y="0" width="1200" height="68" rx="0" fill="#101521" stroke="#334155" stroke-width="1" opacity="1"/>
+    <!-- Logo Zone -->
+    <rect x="14" y="8" width="190" height="52" rx="6" fill="#161E2E" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="4 3" opacity="1"/>
+    <text x="109" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#38BDF8" text-anchor="middle">LOGO / BRAND ZONE</text>
+    <text x="109" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#94A3B8" text-anchor="middle">190 x 52 px</text>
+
+    <!-- Signal Chain Reorder Bar (4 draggable/reorderable pills) -->
+    <rect x="208" y="22" width="635" height="38" rx="6" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="4 3" opacity="1"/>
+    <text x="525" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#94A3B8" text-anchor="middle">SIGNAL CHAIN ORDER BAR  (635 x 38 px)</text>
+    <rect x="208" y="24" width="145" height="34" rx="6" fill="#0D2622" stroke="#1EE3A8" stroke-width="1.4" opacity="1"/>
+    <text x="280" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#1EE3A8" text-anchor="middle"><  1. GATE  ></text>
+    <rect x="371" y="24" width="145" height="34" rx="6" fill="#0D2230" stroke="#29C7FF" stroke-width="1.4" opacity="1"/>
+    <text x="443" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#29C7FF" text-anchor="middle"><  2. COMP  ></text>
+    <rect x="534" y="24" width="145" height="34" rx="6" fill="#2B141C" stroke="#FF5E73" stroke-width="1.4" opacity="1"/>
+    <text x="606" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#FF5E73" text-anchor="middle"><  3. TOTAL  ></text>
+    <rect x="697" y="24" width="145" height="34" rx="6" fill="#211833" stroke="#A87CFF" stroke-width="1.4" opacity="1"/>
+    <text x="769" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#A87CFF" text-anchor="middle"><  4. ECHO  ></text>
+
+    <!-- Preset Dropdown -->
+    <rect x="857" y="20" width="185" height="28" rx="6" fill="#182032" stroke="#94A3B8" stroke-width="1.2" opacity="1"/>
+    <text x="949" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#E2E8F0" text-anchor="middle">PRESET DROPDOWN (185x28)</text>
+
+    <!-- Input & Output Gain Knobs -->
+    <g id="knob_input_gain">
+    <rect x="1062" y="1" width="46" height="66" rx="4" fill="none" stroke="#E2E8F0" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1085" cy="34" r="15" fill="#141A26" stroke="#E2E8F0" stroke-width="2" opacity="0.9"/>
+    <circle cx="1085" cy="34" r="10.8" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="1080" y1="34" x2="1090" y2="34" stroke="#E2E8F0" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1085" y1="29" x2="1085" y2="39" stroke="#E2E8F0" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1085" y1="34" x2="1085" y2="23.8" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1085" y="13" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">IN GAIN</text>
+    <text x="1085" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[input_gain]</text>
+    </g>
+    <g id="knob_output_gain">
+    <rect x="1130" y="1" width="46" height="66" rx="4" fill="none" stroke="#E2E8F0" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1153" cy="34" r="15" fill="#141A26" stroke="#E2E8F0" stroke-width="2" opacity="0.9"/>
+    <circle cx="1153" cy="34" r="10.8" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="1148" y1="34" x2="1158" y2="34" stroke="#E2E8F0" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1153" y1="29" x2="1153" y2="39" stroke="#E2E8F0" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1153" y1="34" x2="1153" y2="23.8" stroke="#E2E8F0" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1153" y="13" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">OUT GAIN</text>
+    <text x="1153" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[output_gain]</text>
+    </g>
+  </g>
+
+  <!-- LAYER 02: STEREO INPUT & OUTPUT METERS -->
+  <g id="02_Meters_Left_Right">
+    <rect x="10" y="78" width="36" height="672" rx="6" fill="#121826" stroke="#38BDF8" stroke-width="1.3" opacity="1"/>
+    <text x="28" y="94" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#38BDF8" text-anchor="middle">IN</text>
+    <rect x="16" y="102" width="10" height="640" rx="2" fill="#0A0E16" stroke="#334155" stroke-width="0.8" opacity="1"/>
+    <rect x="30" y="102" width="10" height="640" rx="2" fill="#0A0E16" stroke="#334155" stroke-width="0.8" opacity="1"/>
+    <text x="28" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">36x672</text>
+
+    <rect x="1154" y="78" width="36" height="672" rx="6" fill="#121826" stroke="#FF5E73" stroke-width="1.3" opacity="1"/>
+    <text x="1172" y="94" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#FF5E73" text-anchor="middle">OUT</text>
+    <rect x="1160" y="102" width="10" height="640" rx="2" fill="#0A0E16" stroke="#334155" stroke-width="0.8" opacity="1"/>
+    <rect x="1174" y="102" width="10" height="640" rx="2" fill="#0A0E16" stroke="#334155" stroke-width="0.8" opacity="1"/>
+    <text x="1172" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">36x672</text>
+  </g>
+
+  <!-- LAYER 03: CENTERPIECE VISUAL COMPRESSOR WINDOW (x:54, y:78, w:1092, h:309) -->
+  <g id="03_Compressor_Visual_Window">
+    <rect x="54" y="78" width="1092" height="309" rx="10" fill="#121723" stroke="#29C7FF" stroke-width="1.6" opacity="1"/>
+    <text x="68" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#29C7FF" text-anchor="start">COMPRESSOR VISUAL WINDOW  (1092 x 309 px)</text>
+
+    <!-- Header Mode & Utility Buttons -->
+    <rect x="750" y="88" width="70" height="24" rx="5" fill="#172A3A" stroke="#29C7FF" stroke-width="1.1" opacity="1"/>
+    <text x="785" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#E2E8F0" text-anchor="middle">SPLIT</text>
+    <rect x="824" y="88" width="70" height="24" rx="5" fill="#182032" stroke="#64748B" stroke-width="1" opacity="1"/>
+    <text x="859" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#94A3B8" text-anchor="middle">WAVE</text>
+    <rect x="898" y="88" width="70" height="24" rx="5" fill="#182032" stroke="#64748B" stroke-width="1" opacity="1"/>
+    <text x="933" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#94A3B8" text-anchor="middle">SPEC</text>
+    <rect x="978" y="88" width="78" height="24" rx="5" fill="#2E1F16" stroke="#FF8A3D" stroke-width="1.1" opacity="1"/>
+    <text x="1017" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#FF8A3D" text-anchor="middle">SOLO BAND</text>
+    <rect x="1060" y="88" width="74" height="24" rx="5" fill="#182032" stroke="#64748B" stroke-width="1" opacity="1"/>
+    <text x="1097" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#94A3B8" text-anchor="middle">FULL BAND</text>
+
+    <!-- Left Canvas: Live Scrolling Waveform & Compression Zone (531 x 259) -->
+    <rect x="64" y="120" width="531" height="259" rx="8" fill="#0B0F18" stroke="#29C7FF" stroke-width="1.2" stroke-dasharray="5 3" opacity="1"/>
+    <rect x="65" y="121" width="529" height="86" rx="6" fill="#FF8A3D" opacity="0.12"/>
+    <line x1="64" y1="207" x2="595" y2="207" stroke="#FF8A3D" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <rect x="106" y="198" width="130" height="18" rx="4" fill="#121723" stroke="#FF8A3D" stroke-width="1.2" opacity="1"/>
+    <text x="171" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#FF8A3D" text-anchor="middle">DRAG THRESHOLD</text>
+    <text x="330" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#FF8A3D" text-anchor="middle">COMPRESSION ZONE (Dynamic Canvas)</text>
+    <text x="330" y="265" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#29C7FF" text-anchor="middle">WAVEFORM CANVAS  (531 x 259 px)</text>
+    <text x="330" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#64748B" text-anchor="middle">Keep clean/dark here — live scrolling waveform renders inside</text>
+    <!-- Transfer curve inset -->
+    <rect x="495" y="279" width="92" height="92" rx="6" fill="#0B0F18" stroke="#475569" stroke-width="1" opacity="1"/>
+    <text x="541" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#94A3B8" text-anchor="middle">TRANSFER
+CURVE</text>
+
+    <!-- Right Canvas: Live FFT Spectrum & Frequency Focus Window (531 x 259) -->
+    <rect x="605" y="120" width="531" height="259" rx="8" fill="#0B0F18" stroke="#29C7FF" stroke-width="1.2" stroke-dasharray="5 3" opacity="1"/>
+    <!-- Example frequency focus band window -->
+    <rect x="740" y="121" width="240" height="257" fill="#29C7FF" opacity="0.10"/>
+    <line x1="740" y1="120" x2="740" y2="379" stroke="#29C7FF" stroke-width="2"/>
+    <line x1="980" y1="120" x2="980" y2="379" stroke="#29C7FF" stroke-width="2"/>
+    <rect x="736" y="236" width="8" height="28" rx="4" fill="#121723" stroke="#29C7FF" stroke-width="1.4" opacity="1"/>
+    <rect x="976" y="236" width="8" height="28" rx="4" fill="#121723" stroke="#29C7FF" stroke-width="1.4" opacity="1"/>
+    <text x="860" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#29C7FF" text-anchor="middle">SPECTRUM & FREQUENCY FOCUS WINDOW</text>
+    <text x="860" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#94A3B8" text-anchor="middle">531 x 259 px  (Draggable Low / High Handles)</text>
+    <text x="740" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#29C7FF" text-anchor="middle">LOW HANDLE</text>
+    <text x="980" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#29C7FF" text-anchor="middle">HIGH HANDLE</text>
+  </g>
+
+
+  <!-- LAYER 04: MODULE 1 - NOISE GATE (x:54, y:397, w:254, h:353) -->
+  <g id="04_Module_1_Noise_Gate">
+    <rect x="54" y="397" width="254" height="353" rx="9" fill="#121723" stroke="#1EE3A8" stroke-width="1.6" opacity="1"/>
+    <rect x="64" y="398" width="234" height="3" rx="1.5" fill="#1EE3A8"/>
+    <text x="66" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1EE3A8" text-anchor="start">1. NOISE GATE</text>
+    <text x="66" y="431" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="normal" fill="#64748B" text-anchor="start">254 x 353 px</text>
+    <rect x="196" y="407" width="54" height="20" rx="4" fill="#2A151D" stroke="#FF5E73" stroke-width="1" opacity="1"/>
+    <text x="223" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#FF5E73" text-anchor="middle">LED</text>
+    <rect x="256" y="407" width="42" height="20" rx="5" fill="#102C26" stroke="#1EE3A8" stroke-width="1.1" opacity="1"/>
+    <text x="277" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#1EE3A8" text-anchor="middle">ON</text>
+    <!-- Meter bar -->
+    <rect x="64" y="443" width="234" height="22" rx="4" fill="#0B0F18" stroke="#1EE3A8" stroke-width="0.9" stroke-dasharray="3 2" opacity="1"/>
+    <text x="181" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#1EE3A8" text-anchor="middle">GATE ATTEN METER</text>
+    <!-- 6 Knobs (3x2) -->
+    <g id="knob_gate_thresh">
+    <rect x="68" y="495" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="103" cy="540" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="103" cy="540" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="98" y1="540" x2="108" y2="540" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="103" y1="535" x2="103" y2="545" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="103" y1="540" x2="103" y2="521.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="103" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">THRESH</text>
+    <text x="103" y="580" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_thresh]</text>
+    </g>
+    <g id="knob_gate_range">
+    <rect x="146" y="495" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="181" cy="540" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="181" cy="540" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="176" y1="540" x2="186" y2="540" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="181" y1="535" x2="181" y2="545" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="181" y1="540" x2="181" y2="521.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="181" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">FLOOR</text>
+    <text x="181" y="580" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_range]</text>
+    </g>
+    <g id="knob_gate_hyst">
+    <rect x="224" y="495" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="259" cy="540" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="259" cy="540" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="254" y1="540" x2="264" y2="540" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="259" y1="535" x2="259" y2="545" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="259" y1="540" x2="259" y2="521.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="259" y="507" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">HYST</text>
+    <text x="259" y="580" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_hyst]</text>
+    </g>
+    <g id="knob_gate_attack">
+    <rect x="68" y="629" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="103" cy="674" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="103" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="98" y1="674" x2="108" y2="674" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="103" y1="669" x2="103" y2="679" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="103" y1="674" x2="103" y2="655.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="103" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">ATTACK</text>
+    <text x="103" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_attack]</text>
+    </g>
+    <g id="knob_gate_hold">
+    <rect x="146" y="629" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="181" cy="674" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="181" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="176" y1="674" x2="186" y2="674" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="181" y1="669" x2="181" y2="679" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="181" y1="674" x2="181" y2="655.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="181" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">HOLD</text>
+    <text x="181" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_hold]</text>
+    </g>
+    <g id="knob_gate_release">
+    <rect x="224" y="629" width="70" height="90" rx="4" fill="none" stroke="#1EE3A8" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="259" cy="674" r="27" fill="#141A26" stroke="#1EE3A8" stroke-width="2" opacity="0.9"/>
+    <circle cx="259" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="254" y1="674" x2="264" y2="674" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="259" y1="669" x2="259" y2="679" stroke="#1EE3A8" stroke-width="0.9" opacity="0.8"/>
+    <line x1="259" y1="674" x2="259" y2="655.6" stroke="#1EE3A8" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="259" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">RELEASE</text>
+    <text x="259" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[gate_release]</text>
+    </g>
+  </g>
+
+
+  <!-- LAYER 05: MODULE 2 - FOCUS COMPRESSOR (x:318, y:397, w:286, h:353) -->
+  <g id="05_Module_2_Focus_Comp">
+    <rect x="318" y="397" width="286" height="353" rx="9" fill="#121723" stroke="#29C7FF" stroke-width="1.6" opacity="1"/>
+    <rect x="328" y="398" width="266" height="3" rx="1.5" fill="#29C7FF"/>
+    <text x="330" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#29C7FF" text-anchor="start">2. FOCUS COMP</text>
+    <text x="330" y="431" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="normal" fill="#64748B" text-anchor="start">286 x 353 px</text>
+    <rect x="552" y="407" width="42" height="20" rx="5" fill="#102836" stroke="#29C7FF" stroke-width="1.1" opacity="1"/>
+    <text x="573" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#29C7FF" text-anchor="middle">ON</text>
+    <!-- Meter bar -->
+    <rect x="328" y="443" width="266" height="22" rx="4" fill="#0B0F18" stroke="#FF8A3D" stroke-width="0.9" stroke-dasharray="3 2" opacity="1"/>
+    <text x="461" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#FF8A3D" text-anchor="middle">COMP GR METER</text>
+    <!-- Row 1: 4 Knobs -->
+    <g id="knob_comp_thresh">
+    <rect x="330" y="499" width="62" height="82" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="361" cy="540" r="23" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="361" cy="540" r="16.6" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="356" y1="540" x2="366" y2="540" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="361" y1="535" x2="361" y2="545" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="361" y1="540" x2="361" y2="524.4" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="361" y="511" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">THRESH</text>
+    <text x="361" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_thresh]</text>
+    </g>
+    <g id="knob_comp_ratio">
+    <rect x="396" y="499" width="62" height="82" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="427" cy="540" r="23" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="427" cy="540" r="16.6" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="422" y1="540" x2="432" y2="540" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="427" y1="535" x2="427" y2="545" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="427" y1="540" x2="427" y2="524.4" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="427" y="511" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">RATIO</text>
+    <text x="427" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_ratio]</text>
+    </g>
+    <g id="knob_comp_knee">
+    <rect x="462" y="499" width="62" height="82" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="493" cy="540" r="23" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="493" cy="540" r="16.6" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="488" y1="540" x2="498" y2="540" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="493" y1="535" x2="493" y2="545" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="493" y1="540" x2="493" y2="524.4" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="493" y="511" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">KNEE</text>
+    <text x="493" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_knee]</text>
+    </g>
+    <g id="knob_comp_mix">
+    <rect x="529" y="499" width="62" height="82" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="560" cy="540" r="23" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="560" cy="540" r="16.6" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="555" y1="540" x2="565" y2="540" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="560" y1="535" x2="560" y2="545" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="560" y1="540" x2="560" y2="524.4" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="560" y="511" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">MIX</text>
+    <text x="560" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_mix]</text>
+    </g>
+    <!-- Row 2: 3 Knobs -->
+    <g id="knob_comp_attack">
+    <rect x="337" y="629" width="70" height="90" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="372" cy="674" r="27" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="372" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="367" y1="674" x2="377" y2="674" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="372" y1="669" x2="372" y2="679" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="372" y1="674" x2="372" y2="655.6" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="372" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">ATTACK</text>
+    <text x="372" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_attack]</text>
+    </g>
+    <g id="knob_comp_release">
+    <rect x="426" y="629" width="70" height="90" rx="4" fill="none" stroke="#29C7FF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="461" cy="674" r="27" fill="#141A26" stroke="#29C7FF" stroke-width="2" opacity="0.9"/>
+    <circle cx="461" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="456" y1="674" x2="466" y2="674" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="461" y1="669" x2="461" y2="679" stroke="#29C7FF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="461" y1="674" x2="461" y2="655.6" stroke="#29C7FF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="461" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">RELEASE</text>
+    <text x="461" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_release]</text>
+    </g>
+    <g id="knob_comp_makeup">
+    <rect x="515" y="629" width="70" height="90" rx="4" fill="none" stroke="#FF8A3D" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="550" cy="674" r="27" fill="#141A26" stroke="#FF8A3D" stroke-width="2" opacity="0.9"/>
+    <circle cx="550" cy="674" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="545" y1="674" x2="555" y2="674" stroke="#FF8A3D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="550" y1="669" x2="550" y2="679" stroke="#FF8A3D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="550" y1="674" x2="550" y2="655.6" stroke="#FF8A3D" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="550" y="641" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">MAKEUP</text>
+    <text x="550" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[comp_makeup]</text>
+    </g>
+  </g>
+
+
+  <!-- LAYER 06: MODULE 3 - TOTAL STEADY / LIMITER (x:614, y:397, w:233, h:353) -->
+  <g id="06_Module_3_Total_Steady">
+    <rect x="614" y="397" width="233" height="353" rx="9" fill="#121723" stroke="#FF5E73" stroke-width="1.6" opacity="1"/>
+    <rect x="624" y="398" width="213" height="3" rx="1.5" fill="#FF5E73"/>
+    <text x="626" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#FF5E73" text-anchor="start">3. TOTAL STEADY</text>
+    <text x="626" y="431" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="normal" fill="#64748B" text-anchor="start">233 x 353 px</text>
+    <rect x="795" y="407" width="42" height="20" rx="5" fill="#2E161E" stroke="#FF5E73" stroke-width="1.1" opacity="1"/>
+    <text x="816" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#FF5E73" text-anchor="middle">ON</text>
+    <!-- Dual Meters -->
+    <rect x="624" y="443" width="103" height="22" rx="4" fill="#0B0F18" stroke="#FFC24D" stroke-width="0.9" stroke-dasharray="3 2" opacity="1"/>
+    <text x="675" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="bold" fill="#FFC24D" text-anchor="middle">STEADY +/-</text>
+    <rect x="733" y="443" width="104" height="22" rx="4" fill="#0B0F18" stroke="#FF5E73" stroke-width="0.9" stroke-dasharray="3 2" opacity="1"/>
+    <text x="785" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="8" font-weight="bold" fill="#FF5E73" text-anchor="middle">LIMIT GR</text>
+    <!-- 4 Hero Knobs (2x2) -->
+    <g id="knob_total_steady">
+    <rect x="635" y="488" width="84" height="104" rx="4" fill="none" stroke="#FFC24D" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="677" cy="540" r="34" fill="#141A26" stroke="#FFC24D" stroke-width="2" opacity="0.9"/>
+    <circle cx="677" cy="540" r="24.5" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="672" y1="540" x2="682" y2="540" stroke="#FFC24D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="677" y1="535" x2="677" y2="545" stroke="#FFC24D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="677" y1="540" x2="677" y2="516.9" stroke="#FFC24D" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="677" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">STEADY</text>
+    <text x="677" y="587" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[total_steady]</text>
+    </g>
+    <g id="knob_total_drive">
+    <rect x="741" y="488" width="84" height="104" rx="4" fill="none" stroke="#FF5E73" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="783" cy="540" r="34" fill="#141A26" stroke="#FF5E73" stroke-width="2" opacity="0.9"/>
+    <circle cx="783" cy="540" r="24.5" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="778" y1="540" x2="788" y2="540" stroke="#FF5E73" stroke-width="0.9" opacity="0.8"/>
+    <line x1="783" y1="535" x2="783" y2="545" stroke="#FF5E73" stroke-width="0.9" opacity="0.8"/>
+    <line x1="783" y1="540" x2="783" y2="516.9" stroke="#FF5E73" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="783" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">DRIVE</text>
+    <text x="783" y="587" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[total_drive]</text>
+    </g>
+    <g id="knob_total_ceiling">
+    <rect x="635" y="622" width="84" height="104" rx="4" fill="none" stroke="#FF5E73" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="677" cy="674" r="34" fill="#141A26" stroke="#FF5E73" stroke-width="2" opacity="0.9"/>
+    <circle cx="677" cy="674" r="24.5" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="672" y1="674" x2="682" y2="674" stroke="#FF5E73" stroke-width="0.9" opacity="0.8"/>
+    <line x1="677" y1="669" x2="677" y2="679" stroke="#FF5E73" stroke-width="0.9" opacity="0.8"/>
+    <line x1="677" y1="674" x2="677" y2="650.9" stroke="#FF5E73" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="677" y="634" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">CEILING</text>
+    <text x="677" y="721" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[total_ceiling]</text>
+    </g>
+    <g id="knob_total_release">
+    <rect x="741" y="622" width="84" height="104" rx="4" fill="none" stroke="#FFC24D" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="783" cy="674" r="34" fill="#141A26" stroke="#FFC24D" stroke-width="2" opacity="0.9"/>
+    <circle cx="783" cy="674" r="24.5" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="778" y1="674" x2="788" y2="674" stroke="#FFC24D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="783" y1="669" x2="783" y2="679" stroke="#FFC24D" stroke-width="0.9" opacity="0.8"/>
+    <line x1="783" y1="674" x2="783" y2="650.9" stroke="#FFC24D" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="783" y="634" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">RELEASE</text>
+    <text x="783" y="721" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[total_release]</text>
+    </g>
+  </g>
+
+
+  <!-- LAYER 07: MODULE 4 - ECHO DELAY (x:857, y:397, w:289, h:353) -->
+  <g id="07_Module_4_Echo_Delay">
+    <rect x="857" y="397" width="289" height="353" rx="9" fill="#121723" stroke="#A87CFF" stroke-width="1.6" opacity="1"/>
+    <rect x="867" y="398" width="269" height="3" rx="1.5" fill="#A87CFF"/>
+    <text x="869" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#A87CFF" text-anchor="start">4. ECHO DELAY</text>
+    <text x="869" y="431" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="normal" fill="#64748B" text-anchor="start">289 x 353 px</text>
+    <rect x="1094" y="407" width="42" height="20" rx="5" fill="#221936" stroke="#A87CFF" stroke-width="1.1" opacity="1"/>
+    <text x="1115" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" fill="#A87CFF" text-anchor="middle">ON</text>
+    <!-- Echo Tap Visualizer + Mode Toggles -->
+    <rect x="867" y="439" width="187" height="42" rx="6" fill="#0B0F18" stroke="#A87CFF" stroke-width="1" stroke-dasharray="4 2" opacity="1"/>
+    <text x="960" y="463" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#A87CFF" text-anchor="middle">ECHO TAP VISUALIZER (187x42)</text>
+    <rect x="1060" y="439" width="76" height="19" rx="4" fill="#1A172B" stroke="#A87CFF" stroke-width="1" opacity="1"/>
+    <text x="1098" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#CBD5E1" text-anchor="middle">SYNC</text>
+    <rect x="1060" y="462" width="76" height="19" rx="4" fill="#261B3D" stroke="#A87CFF" stroke-width="1.1" opacity="1"/>
+    <text x="1098" y="475" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#A87CFF" text-anchor="middle">PING-PONG</text>
+    <!-- 6 Knobs (3x2) -->
+    <g id="knob_echo_time_ms">
+    <rect x="876" y="503" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="911" cy="548" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="911" cy="548" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="906" y1="548" x2="916" y2="548" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="911" y1="543" x2="911" y2="553" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="911" y1="548" x2="911" y2="529.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="911" y="515" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">TIME / DIV</text>
+    <text x="911" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_time_ms]</text>
+    </g>
+    <g id="knob_echo_feedback">
+    <rect x="966" y="503" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1001" cy="548" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="1001" cy="548" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="996" y1="548" x2="1006" y2="548" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1001" y1="543" x2="1001" y2="553" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1001" y1="548" x2="1001" y2="529.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1001" y="515" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">FEEDBACK</text>
+    <text x="1001" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_feedback]</text>
+    </g>
+    <g id="knob_echo_mix">
+    <rect x="1056" y="503" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1091" cy="548" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="1091" cy="548" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="1086" y1="548" x2="1096" y2="548" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1091" y1="543" x2="1091" y2="553" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1091" y1="548" x2="1091" y2="529.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1091" y="515" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">MIX</text>
+    <text x="1091" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_mix]</text>
+    </g>
+    <g id="knob_echo_duck">
+    <rect x="876" y="631" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="911" cy="676" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="911" cy="676" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="906" y1="676" x2="916" y2="676" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="911" y1="671" x2="911" y2="681" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="911" y1="676" x2="911" y2="657.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="911" y="643" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">DUCK</text>
+    <text x="911" y="716" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_duck]</text>
+    </g>
+    <g id="knob_echo_lowcut">
+    <rect x="966" y="631" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1001" cy="676" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="1001" cy="676" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="996" y1="676" x2="1006" y2="676" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1001" y1="671" x2="1001" y2="681" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1001" y1="676" x2="1001" y2="657.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1001" y="643" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">LOW CUT</text>
+    <text x="1001" y="716" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_lowcut]</text>
+    </g>
+    <g id="knob_echo_highcut">
+    <rect x="1056" y="631" width="70" height="90" rx="4" fill="none" stroke="#A87CFF" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.35"/>
+    <circle cx="1091" cy="676" r="27" fill="#141A26" stroke="#A87CFF" stroke-width="2" opacity="0.9"/>
+    <circle cx="1091" cy="676" r="19.4" fill="#1C2436" stroke="#475569" stroke-width="1"/>
+    <line x1="1086" y1="676" x2="1096" y2="676" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1091" y1="671" x2="1091" y2="681" stroke="#A87CFF" stroke-width="0.9" opacity="0.8"/>
+    <line x1="1091" y1="676" x2="1091" y2="657.6" stroke="#A87CFF" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1091" y="643" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="bold" fill="#CBD5E1" text-anchor="middle">HIGH CUT</text>
+    <text x="1091" y="716" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#64748B" text-anchor="middle">[echo_highcut]</text>
+    </g>
+  </g>
+
+  <!-- LAYER 08: DESIGNER NOTES & CANVAS DIMENSIONS (Toggle off when exporting!) -->
+  <g id="08_Dimensions_And_Coordinates" opacity="0.85">
+    <text x="600" y="755" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="normal" fill="#64748B" text-anchor="middle">CANVAS: 1200 x 760 px  |  Design freely in layers above/below — keep dynamic canvases clear or reposition any module!</text>
+  </g>
+</svg>

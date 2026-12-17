@@ -1,0 +1,15 @@
+# Keep sibling plugins, JUCE checkout, and local build outputs out of the FluxRack repo
+VoxLock/
+third_party/
+build/
+build-*/
+dist/
+out/
+*.user
+*.suo
+*.log
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+CMakeUserPresets.json
