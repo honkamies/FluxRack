@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(FluxRack VERSION 2.1.0 LANGUAGES C CXX)
+project(FluxRack VERSION 2.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,10 +16,15 @@ if (APPLE)
     endif()
 endif()
 
+include(FetchContent)
+if (POLICY CMP0169)
+    cmake_policy(SET CMP0169 OLD)
+endif()
+
+# --- 1. JUCE 8.0.15 ---
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/JUCE/CMakeLists.txt")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/third_party/JUCE")
 else()
-    include(FetchContent)
     FetchContent_Declare(
         JUCE
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -29,6 +34,62 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
+# --- 2. NeuralAmpModelerCore (MIT License) + Eigen 3.4.0 (Header-Only) ---
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/NeuralAmpModelerCore/NAM/dsp.h")
+    set(NAM_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/NeuralAmpModelerCore")
+else()
+    FetchContent_Declare(
+        NeuralAmpModelerCore
+        GIT_REPOSITORY https://github.com/sdatkinson/NeuralAmpModelerCore.git
+        GIT_TAG        98e6836298529c130241c3a54fc990a2c841f3ec
+        GIT_SUBMODULES ""
+    )
+    FetchContent_Populate(NeuralAmpModelerCore)
+    set(NAM_CORE_DIR "${neuralampmodelercore_SOURCE_DIR}")
+endif()
+
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/eigen/Eigen/Dense")
+    set(EIGEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/eigen")
+else()
+    FetchContent_Declare(
+        Eigen3Headers
+        GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+        GIT_TAG        3.4.0
+        GIT_SHALLOW    TRUE
+    )
+    FetchContent_Populate(Eigen3Headers)
+    set(EIGEN_DIR "${eigen3headers_SOURCE_DIR}")
+endif()
+
+file(GLOB NAM_CORE_SOURCES
+    "${NAM_CORE_DIR}/NAM/*.cpp"
+    "${NAM_CORE_DIR}/NAM/*/*.cpp"
+    "${NAM_CORE_DIR}/NAM/*/*/*.cpp"
+)
+
+# OBJECT library guarantees MSVC & Apple Clang linkers NEVER strip NAM's static architecture registrars (WaveNet, A2, LSTM, ConvNet, Linear)!
+add_library(NeuralAmpModelerCoreLib OBJECT ${NAM_CORE_SOURCES})
+target_compile_features(NeuralAmpModelerCoreLib PUBLIC cxx_std_20)
+target_include_directories(NeuralAmpModelerCoreLib
+    SYSTEM PUBLIC
+        "${NAM_CORE_DIR}"
+        "${NAM_CORE_DIR}/Dependencies/nlohmann"
+        "${EIGEN_DIR}"
+)
+target_compile_definitions(NeuralAmpModelerCoreLib
+    PUBLIC
+        NAM_SAMPLE_FLOAT
+        NAM_ENABLE_A2_FAST
+        FLUXRACK_HAS_NAM=1
+)
+if (MSVC)
+    target_compile_definitions(NeuralAmpModelerCoreLib PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_compile_options(NeuralAmpModelerCoreLib PRIVATE /W0 "$<$<CONFIG:Release>:/O2>")
+else()
+    target_compile_options(NeuralAmpModelerCoreLib PRIVATE -w "$<$<CONFIG:Release>:-O3>")
+endif()
+
+# --- 3. FluxRack Plugin Targets ---
 set(FLUXRACK_FORMATS VST3 Standalone)
 if (APPLE)
     list(APPEND FLUXRACK_FORMATS AU)
@@ -92,6 +153,7 @@ target_compile_definitions(FluxRack
 
 target_link_libraries(FluxRack
     PRIVATE
+        NeuralAmpModelerCoreLib
         juce::juce_audio_utils
         juce::juce_audio_formats
         juce::juce_audio_processors
@@ -104,7 +166,7 @@ target_link_libraries(FluxRack
         juce::juce_recommended_warning_flags
 )
 
-# Automated headless DSP verification target (all 8 modules!)
+# --- 4. Automated Headless DSP & NAM Verification Suite ---
 add_executable(FluxRackDspTests
     Tests/DspSmokeTest.cpp
     Source/Parameters.h
@@ -135,6 +197,7 @@ target_compile_definitions(FluxRackDspTests
 
 target_link_libraries(FluxRackDspTests
     PRIVATE
+        NeuralAmpModelerCoreLib
         juce::juce_audio_basics
         juce::juce_audio_formats
         juce::juce_audio_processors

@@ -67,7 +67,9 @@ public:
     void switchABSlot(int targetSlot);
     void copyAtoB();
 
-    // Custom Guitar Cabinet IR Loader (.wav / .aiff)
+    // Neural Amp Modeler (.nam) & Custom Guitar Cabinet IR (.wav / .aiff) Loaders
+    bool loadCustomNamModel(const juce::File& namFile);
+    void clearCustomNamModel();
     bool loadCustomAmpIr(const juce::File& irFile);
 
     // Presets

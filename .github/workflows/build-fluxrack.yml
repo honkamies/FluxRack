@@ -41,6 +41,7 @@ jobs:
           cp -R build/FluxRack_artefacts/Release/VST3/FluxRack.vst3 stage/FluxRack-macOS-AppleSilicon/
           cp -R build/FluxRack_artefacts/Release/Standalone/FluxRack.app stage/FluxRack-macOS-AppleSilicon/
           cp README.md stage/FluxRack-macOS-AppleSilicon/
+          cp THIRD_PARTY_LICENSES.txt stage/FluxRack-macOS-AppleSilicon/
           codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.component
           codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.vst3
           codesign --force --deep --sign - stage/FluxRack-macOS-AppleSilicon/FluxRack.app
@@ -78,6 +79,7 @@ jobs:
           Copy-Item -Force build/FluxRack_artefacts/Release/Standalone/FluxRack.exe stage/FluxRack-Windows-x64/dist/FluxRack.exe
           Copy-Item -Force install_vst3.bat stage/FluxRack-Windows-x64/install_vst3.bat
           Copy-Item -Force README.md stage/FluxRack-Windows-x64/README.md
+          Copy-Item -Force THIRD_PARTY_LICENSES.txt stage/FluxRack-Windows-x64/THIRD_PARTY_LICENSES.txt
           New-Item -ItemType Directory -Force -Path release-assets | Out-Null
           Compress-Archive -Path stage/FluxRack-Windows-x64 -DestinationPath release-assets/FluxRack-Windows-x64-VST3.zip -Force
           Get-ChildItem release-assets
@@ -111,7 +113,19 @@ jobs:
         with:
           name: "FluxRack ${{ github.ref_name }}"
           body: |
-            ## FluxRack — Modular Dynamics & Space Plugin (Noise Gate, Visual Focus Compressor, Total Steady Limiter & Echo Delay)
+            ## FluxRack 2.2 — Neural Amp Modeler (`.nam`) Integration + Rebuilt Studio Guitar Amp & Cab IR + Modular 8-Effect Rack
+
+            ### What's New in v2.2.0
+            - **Real Neural Amp Modeler (`.nam`) Capture Player (MIT `NeuralAmpModelerCore`):** Load ANY `.nam` amp or pedal capture (WaveNet, A2-Full/Lite, LSTM, ConvNet — thousands free at [tone3000.com](https://www.tone3000.com)) via **`LOAD .NAM`** or drag-and-drop directly onto the Amp stage!
+              - Automatic sample-rate conversion (48 kHz `.nam` captures work seamlessly in 44.1 / 48 / 96 kHz DAW sessions)
+              - Automatic `-18 dBFS` NAM loudness normalization
+              - Persistent `.nam` & `.wav` IR file paths saved automatically in your DAW project
+              - `Cab Bypass (Full Rig .nam)` for full-rig captures, or pair direct amp captures with the rebuilt studio cabs / Custom `.wav` IRs!
+            - **Completely Rebuilt Built-In Guitar Amp & Studio Cab IRs:**
+              - Eliminated the metallic comb-filter spike in built-in cab IRs — replaced with pure minimum-phase 10-pole measured speaker curves (`4x12 V30 Tight Metal`, `4x12 Greenback Classic`, `2x12 Studio Open`) featuring a surgical `4.1 kHz` fizz notch and steep `-36 dB/oct` cone rolloff.
+              - Rebuilt cascaded 3-stage tube preamp with authentic `3.3–4.2 kHz` Miller rolloffs & cold-clipper asymmetry.
+              - Replaced the parallel tone stack with a clean cascaded 4-band studio EQ (`Bass / Mid / Treble / Presence`) + post-preamp **Depth/Resonance (`98 Hz`)** palm-mute thump.
+            - Includes all 8 expandable rack modules (`Gate`, `Visual EQ`, `Focus Comp`, `Neural Guitar Amp`, `De-Esser`, `Total Steady`, `Echo Delay`, `Space Reverb`), Split Stage, A/B Compare, 3 live themes, and GitHub update sniffer.
 
             ### Downloads
             - **Windows x64 (VST3 + Standalone):** `FluxRack-Windows-x64-VST3.zip` — unzip and right-click `install_vst3.bat` → **Run as administrator** (or copy `dist/FluxRack.vst3` to `C:\Program Files\Common Files\VST3\`).

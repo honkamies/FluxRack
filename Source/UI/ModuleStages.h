@@ -491,19 +491,20 @@ private:
     RotaryKnob kThresh, kRatio, kKnee, kAttack, kRelease, kMakeup, kMix;
 };
 
-// STAGE 3: MODERN GUITAR AMP & DISTORTION
-class GuitarAmpStage : public StagePanelBase
+// STAGE 3: NEURAL GUITAR AMP & DISTORTION (NAM .nam Capture Player + Rebuilt Tube Amp + Cab IR!)
+class GuitarAmpStage : public StagePanelBase,
+                       public juce::FileDragAndDropTarget
 {
 public:
     explicit GuitarAmpStage(FluxRackAudioProcessor& p)
         : StagePanelBase(p, ModuleId::GuitarAmp),
           kTight(p.getAPVTS(), ParamID::ampTight, "TIGHT", [] { return Palette::accentGold(); }),
-          kGain(p.getAPVTS(), ParamID::ampGain, "GAIN", [] { return Palette::accentAmp(); }),
+          kGain(p.getAPVTS(), ParamID::ampGain, "GAIN / IN", [] { return Palette::accentAmp(); }),
           kBass(p.getAPVTS(), ParamID::ampBass, "BASS", [] { return Palette::accentAmp(); }),
           kMid(p.getAPVTS(), ParamID::ampMid, "MID", [] { return Palette::accentAmp(); }),
           kTreble(p.getAPVTS(), ParamID::ampTreble, "TREBLE", [] { return Palette::accentAmp(); }),
           kPres(p.getAPVTS(), ParamID::ampPresence, "PRESENCE", [] { return Palette::accentGold(); }),
-          kSag(p.getAPVTS(), ParamID::ampSag, "TUBE SAG", [] { return Palette::accentTotal(); }),
+          kSag(p.getAPVTS(), ParamID::ampSag, "DEPTH / SAG", [] { return Palette::accentTotal(); }),
           kMaster(p.getAPVTS(), ParamID::ampMaster, "MASTER", [] { return Palette::accentAmp(); }),
           kMix(p.getAPVTS(), ParamID::ampMix, "MIX", [] { return Palette::textPrimary(); })
     {
@@ -511,16 +512,31 @@ public:
         addAndMakeVisible(modelBox);
         modelAttach = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(apvts, ParamID::ampModel, modelBox);
 
+        loadNamBtn.setButtonText("LOAD .NAM");
+        loadNamBtn.setTooltip("Load any Neural Amp Modeler (.nam) amp or pedal capture (free captures on tone3000.com) - or drag & drop a .nam file here!");
+        loadNamBtn.onClick = [this]()
+        {
+            fileChooser = std::make_unique<juce::FileChooser>("Select Neural Amp Modeler Capture (.nam)", juce::File(), "*.nam");
+            fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                [this](const juce::FileChooser& fc) { auto f = fc.getResult(); if (f.existsAsFile()) processor.loadCustomNamModel(f); });
+        };
+        addAndMakeVisible(loadNamBtn);
+
+        clearNamBtn.setButtonText("X");
+        clearNamBtn.setTooltip("Unload current .nam capture");
+        clearNamBtn.onClick = [this]() { processor.clearCustomNamModel(); };
+        addAndMakeVisible(clearNamBtn);
+
         cabBox.addItemList(getCabTypeNames(), 1);
         addAndMakeVisible(cabBox);
         cabAttach = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(apvts, ParamID::ampCabType, cabBox);
 
         loadIrBtn.setButtonText("LOAD .WAV IR");
-        loadIrBtn.setTooltip("Load any third-party .wav or .aiff guitar cabinet Impulse Response");
+        loadIrBtn.setTooltip("Load any third-party .wav or .aiff guitar cabinet Impulse Response - or drag & drop a .wav IR here!");
         loadIrBtn.onClick = [this]()
         {
-            irChooser = std::make_unique<juce::FileChooser>("Select Guitar Cabinet Impulse Response (.wav)", juce::File(), "*.wav;*.aif;*.aiff");
-            irChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+            fileChooser = std::make_unique<juce::FileChooser>("Select Guitar Cabinet Impulse Response (.wav)", juce::File(), "*.wav;*.aif;*.aiff");
+            fileChooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                 [this](const juce::FileChooser& fc) { auto f = fc.getResult(); if (f.existsAsFile()) processor.loadCustomAmpIr(f); });
         };
         addAndMakeVisible(loadIrBtn);
@@ -529,9 +545,39 @@ public:
         refreshTheme();
     }
 
+    // Drag & Drop .nam captures OR .wav cabinet IRs straight onto the Amp Stage!
+    bool isInterestedInFileDrag(const juce::StringArray& files) override
+    {
+        for (const auto& f : files)
+            if (f.endsWithIgnoreCase(".nam") || f.endsWithIgnoreCase(".wav") || f.endsWithIgnoreCase(".aif") || f.endsWithIgnoreCase(".aiff"))
+                return true;
+        return false;
+    }
+
+    void fileDragEnter(const juce::StringArray&, int, int) override { dragHover = true; repaint(); }
+    void fileDragExit(const juce::StringArray&) override            { dragHover = false; repaint(); }
+
+    void filesDropped(const juce::StringArray& files, int, int) override
+    {
+        dragHover = false;
+        for (const auto& path : files)
+        {
+            juce::File f(path);
+            if (path.endsWithIgnoreCase(".nam"))
+                processor.loadCustomNamModel(f);
+            else if (path.endsWithIgnoreCase(".wav") || path.endsWithIgnoreCase(".aif") || path.endsWithIgnoreCase(".aiff"))
+                processor.loadCustomAmpIr(f);
+        }
+        repaint();
+    }
+
     void refreshTheme() override
     {
         StagePanelBase::refreshTheme();
+        loadNamBtn.setColour(juce::TextButton::buttonColourId, Palette::accentGold().withAlpha(0.24f));
+        loadNamBtn.setColour(juce::TextButton::textColourOffId, Palette::accentGold());
+        clearNamBtn.setColour(juce::TextButton::buttonColourId, Palette::bgPanelLight());
+        clearNamBtn.setColour(juce::TextButton::textColourOffId, Palette::textMuted());
         loadIrBtn.setColour(juce::TextButton::buttonColourId, Palette::accentAmp().withAlpha(0.20f));
         loadIrBtn.setColour(juce::TextButton::textColourOffId, Palette::accentAmp());
         for (auto* k : { &kTight, &kGain, &kBass, &kMid, &kTreble, &kPres, &kSag, &kMaster, &kMix }) k->refreshTheme();
@@ -543,6 +589,7 @@ public:
         processor.getAmpModule().copyScope(scopeIn, scopeOut);
         driveAct = processor.getAmpModule().getDriveActivity();
         sagDb    = processor.getAmpModule().getSagDb();
+        clearNamBtn.setEnabled(processor.getAmpModule().isNamModelLoaded());
         repaint(vizRect);
     }
 
@@ -557,13 +604,15 @@ public:
         g.setColour(Palette::bgCanvas()); g.fillRoundedRectangle(leftR, 8.0f);
         g.setColour(Palette::borderSubtle()); g.drawRoundedRectangle(leftR.reduced(0.5f), 8.0f, 1.0f);
 
-        auto inL = leftR.reduced(12.0f, 16.0f);
+        auto inL = leftR.reduced(12.0f, 18.0f);
         g.setColour(Palette::borderSubtle().withAlpha(0.6f));
         g.drawHorizontalLine(static_cast<int>(inL.getCentreY()), inL.getX(), inL.getRight());
         g.drawVerticalLine(static_cast<int>(inL.getCentreX()), inL.getY(), inL.getBottom());
 
         const int model = static_cast<int>(std::round(apvts.getRawParameterValue(ParamID::ampModel)->load()));
         const float gainPct = apvts.getRawParameterValue(ParamID::ampGain)->load();
+        const bool namLoaded = processor.getAmpModule().isNamModelLoaded();
+        const bool namActive = (model == 0 && namLoaded);
 
         juce::Path transfer;
         for (int i = 0; i <= 120; ++i)
@@ -571,15 +620,28 @@ public:
             const float xNorm = -1.0f + 2.0f * static_cast<float>(i) / 120.0f;
             const float yVal = isActive() ? GuitarAmpModule::evaluateTransferPreview(xNorm, model, gainPct) : xNorm;
             const float px = inL.getX() + (xNorm * 0.5f + 0.5f) * inL.getWidth();
-            const float py = inL.getCentreY() - juce::jlimit(-1.0f, 1.0f, yVal) * (inL.getHeight() * 0.45f);
+            const float py = inL.getCentreY() - juce::jlimit(-1.0f, 1.0f, yVal) * (inL.getHeight() * 0.44f);
             if (i == 0) transfer.startNewSubPath(px, py); else transfer.lineTo(px, py);
         }
-        g.setColour(Palette::accentAmp().withAlpha(0.24f)); g.strokePath(transfer, juce::PathStrokeType(6.0f));
-        g.setColour(Palette::accentAmp().withAlpha(isActive() ? 0.96f : 0.35f)); g.strokePath(transfer, juce::PathStrokeType(2.2f));
+        const auto curveCol = namActive ? Palette::accentGold() : Palette::accentAmp();
+        g.setColour(curveCol.withAlpha(0.22f)); g.strokePath(transfer, juce::PathStrokeType(6.0f));
+        g.setColour(curveCol.withAlpha(isActive() ? 0.96f : 0.35f)); g.strokePath(transfer, juce::PathStrokeType(2.2f));
 
         g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-        g.setColour(Palette::textMuted());
-        g.drawText("4x OVERSAMPLED TUBE SATURATION CURVE", leftR.reduced(8.0f, 4.0f).withHeight(14.0f), juce::Justification::centredLeft);
+        g.setColour(namActive ? Palette::accentGold() : Palette::textMuted());
+        const juce::String leftHeader = namActive
+            ? ("NAM NEURAL ENGINE ACTIVE  |  IN DRIVE: " + juce::String(-18.0f + gainPct * 0.36f, 1) + " dB")
+            : (model == 0 ? "NAM MODE: DROP .NAM FILE OR CLICK 'LOAD .NAM' (tone3000.com)"
+                          : "4x OVERSAMPLED CASCADED TUBE PREAMP CURVE");
+        g.drawText(leftHeader, leftR.reduced(8.0f, 4.0f).withHeight(14.0f), juce::Justification::centredLeft);
+
+        const juce::String namErr = processor.getAmpModule().getNamErrorText();
+        const juce::String namLabel = namErr.isNotEmpty()
+            ? namErr
+            : (namLoaded ? ("NAM Capture: " + processor.getAmpModule().getNamModelName())
+                         : "Tip: Drag & drop any .nam amp or .wav cab IR directly onto this panel");
+        g.setColour(namErr.isNotEmpty() ? Palette::accentTotal() : (namLoaded ? Palette::accentGold() : Palette::textDim()));
+        g.drawText(namLabel, leftR.reduced(8.0f, 4.0f).withTop(leftR.getBottom() - 18.0f), juce::Justification::centredLeft);
 
         g.setColour(Palette::bgCanvas()); g.fillRoundedRectangle(rightR, 8.0f);
         g.setColour(Palette::borderSubtle()); g.drawRoundedRectangle(rightR.reduced(0.5f), 8.0f, 1.0f);
@@ -598,29 +660,46 @@ public:
             else        { pIn.lineTo(px, y1);          pOut.lineTo(px, y2); }
         }
         g.setColour(Palette::textMuted().withAlpha(0.35f)); g.strokePath(pIn, juce::PathStrokeType(1.1f));
-        g.setColour(Palette::accentAmp().withAlpha(0.92f)); g.strokePath(pOut, juce::PathStrokeType(1.8f));
+        g.setColour(curveCol.withAlpha(0.92f)); g.strokePath(pOut, juce::PathStrokeType(1.8f));
 
         g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
         g.setColour(Palette::textMuted());
-        g.drawText("LIVE DISTORTION SCOPE  |  POWER SAG: " + juce::String(sagDb, 1) + " dB",
+        g.drawText("LIVE AMP SCOPE  |  POWER SAG: " + juce::String(sagDb, 1) + " dB",
                    rightR.reduced(8.0f, 4.0f).withHeight(14.0f), juce::Justification::centredLeft);
 
-        const juce::String irInfo = processor.getAmpModule().isCustomIrLoaded()
-            ? ("Custom IR: " + processor.getAmpModule().getCustomIrName())
-            : "Built-In Studio Convolution Cab Active";
+        const int cabIdx = static_cast<int>(std::round(apvts.getRawParameterValue(ParamID::ampCabType)->load()));
+        const juce::String irInfo = (cabIdx == 3)
+            ? "Cab Bypassed (Use for Full-Rig .nam Captures)"
+            : (cabIdx == 4 && processor.getAmpModule().isCustomIrLoaded()
+                ? ("Custom IR: " + processor.getAmpModule().getCustomIrName())
+                : "Studio Minimum-Phase Convolution Cab Active");
         g.setColour(Palette::accentGold().withAlpha(0.9f));
         g.drawText(irInfo, rightR.reduced(8.0f, 4.0f).withTop(rightR.getBottom() - 18.0f), juce::Justification::centredRight);
+
+        if (dragHover)
+        {
+            g.setColour(Palette::accentGold().withAlpha(0.18f));
+            g.fillRoundedRectangle(r, 8.0f);
+            g.setColour(Palette::accentGold());
+            g.drawRoundedRectangle(r.reduced(1.0f), 8.0f, 2.0f);
+            g.setFont(juce::FontOptions(14.0f, juce::Font::bold));
+            g.drawText("DROP .NAM NEURAL AMP CAPTURE OR .WAV CAB IR", r, juce::Justification::centred);
+        }
     }
 
     void resized() override
     {
         auto b = layoutStageHeader();
         auto bar = b.removeFromTop(28);
-        modelBox.setBounds(bar.removeFromLeft(210).reduced(0, 1));
-        bar.removeFromLeft(10);
-        cabBox.setBounds(bar.removeFromLeft(185).reduced(0, 1));
-        bar.removeFromLeft(8);
-        loadIrBtn.setBounds(bar.removeFromLeft(108).reduced(0, 1));
+        modelBox.setBounds(bar.removeFromLeft(205).reduced(0, 1));
+        bar.removeFromLeft(6);
+        loadNamBtn.setBounds(bar.removeFromLeft(94).reduced(0, 1));
+        bar.removeFromLeft(4);
+        clearNamBtn.setBounds(bar.removeFromLeft(28).reduced(0, 1));
+        bar.removeFromLeft(12);
+        cabBox.setBounds(bar.removeFromLeft(195).reduced(0, 1));
+        bar.removeFromLeft(6);
+        loadIrBtn.setBounds(bar.removeFromLeft(102).reduced(0, 1));
 
         b.removeFromTop(8);
         auto knobRow = b.removeFromBottom(112);
@@ -636,11 +715,12 @@ private:
     juce::Rectangle<int> vizRect;
     juce::ComboBox modelBox, cabBox;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modelAttach, cabAttach;
-    juce::TextButton loadIrBtn;
-    std::unique_ptr<juce::FileChooser> irChooser;
+    juce::TextButton loadNamBtn, clearNamBtn, loadIrBtn;
+    std::unique_ptr<juce::FileChooser> fileChooser;
     RotaryKnob kTight, kGain, kBass, kMid, kTreble, kPres, kSag, kMaster, kMix;
     std::array<float, GuitarAmpModule::scopeSize> scopeIn {}, scopeOut {};
     float driveAct = 0.0f, sagDb = 0.0f;
+    bool dragHover = false;
 };
 
 // STAGE 4: VISUAL DE-ESSER

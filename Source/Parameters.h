@@ -45,7 +45,7 @@ inline const char* getModuleFullTitle(ModuleId id) noexcept
         case ModuleId::Gate:        return "NOISE GATE  |  Hysteresis Floor Gate";
         case ModuleId::Eq:          return "VISUAL PARAMETRIC EQ  |  5-Band Interactive Spectrum EQ";
         case ModuleId::FocusComp:   return "FOCUS COMPRESSOR  |  Visual Selective-Band Dynamics";
-        case ModuleId::GuitarAmp:   return "MODERN GUITAR AMP  |  4x Oversampled Tube Circuit & Cab IR";
+        case ModuleId::GuitarAmp:   return "NEURAL GUITAR AMP  |  NAM (.nam) Capture Player, Tube Preamp & Cab IR";
         case ModuleId::DeEsser:     return "VISUAL DE-ESSER  |  Dynamic Sibilance Suppressor";
         case ModuleId::TotalSteady: return "TOTAL STEADY  |  RMS Auto-Leveler & Brickwall Limiter";
         case ModuleId::EchoDelay:   return "ECHO DELAY  |  Stereo & Ping-Pong Tempo Space";
@@ -207,7 +207,7 @@ inline const juce::StringArray& getSyncDivisionNames()
 inline const juce::StringArray& getAmpModelNames()
 {
     static const juce::StringArray names {
-        "Modern Hi-Gain (5150)", "Crunch Plexi (Brit)", "Recto Wall (Dual)", "Djent / Modern Fuzz"
+        "NAM Neural Capture (.nam)", "Built-In: Modern 5150", "Built-In: British Plexi", "Built-In: Dual Recto", "Built-In: Clean / Edge"
     };
     return names;
 }
@@ -215,7 +215,7 @@ inline const juce::StringArray& getAmpModelNames()
 inline const juce::StringArray& getCabTypeNames()
 {
     static const juce::StringArray names {
-        "4x12 V30 Modern", "4x12 Greenback", "2x12 Studio Open", "Cab Bypass (Pedal)", "Custom WAV IR"
+        "4x12 V30 Tight Metal", "4x12 Greenback Classic", "2x12 Studio Open", "Cab Bypass (Full Rig .nam)", "Custom WAV IR"
     };
     return names;
 }
@@ -384,7 +384,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout
 
     // 3: Modern Guitar Amp & Distortion
     params.push_back(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{ ParamID::ampBypass, 1 }, "Amp Bypass", false));
-    params.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ ParamID::ampModel, 1 }, "Amp Model", getAmpModelNames(), 0));
+    params.push_back(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID{ ParamID::ampModel, 1 }, "Amp Model", getAmpModelNames(), 1));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{ ParamID::ampTight, 1 }, "Amp Tight",
         juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f), 55.0f,
@@ -550,16 +550,28 @@ inline const std::vector<FactoryPreset>& getFactoryPresets()
             }
         },
         {
-            "Modern Hi-Gain Metal Guitar",
+            "NAM Neural Amp Rig (.nam + Cab IR)",
+            { ModuleId::Gate, ModuleId::GuitarAmp, ModuleId::Eq, ModuleId::TotalSteady },
+            ModuleId::GuitarAmp,
+            {
+                { ParamID::inputGain, 0.0f }, { ParamID::outputGain, 0.0f },
+                { ParamID::gateBypass, 0.0f }, { ParamID::gateThresh, -48.0f }, { ParamID::gateAttack, 0.4f }, { ParamID::gateHold, 25.0f }, { ParamID::gateRelease, 75.0f }, { ParamID::gateRange, -75.0f },
+                { ParamID::ampBypass, 0.0f }, { ParamID::ampModel, 0.0f }, { ParamID::ampTight, 35.0f }, { ParamID::ampGain, 50.0f }, { ParamID::ampBass, 0.0f }, { ParamID::ampMid, 0.0f }, { ParamID::ampTreble, 0.0f }, { ParamID::ampPresence, 0.0f }, { ParamID::ampSag, 15.0f }, { ParamID::ampCabType, 0.0f }, { ParamID::ampMaster, 0.0f }, { ParamID::ampMix, 100.0f },
+                { ParamID::eqBypass, 0.0f }, { ParamID::eqHpfFreq, 80.0f }, { ParamID::eqMid1Freq, 400.0f }, { ParamID::eqMid1Gain, -1.5f }, { ParamID::eqMid2Freq, 2500.0f }, { ParamID::eqMid2Gain, 0.5f }, { ParamID::eqHighGain, 0.0f },
+                { ParamID::totalBypass, 0.0f }, { ParamID::totalSteady, 25.0f }, { ParamID::totalDrive, 2.0f }, { ParamID::totalCeiling, -0.4f }
+            }
+        },
+        {
+            "Modern Hi-Gain Metal Guitar (Built-In 5150)",
             { ModuleId::Gate, ModuleId::GuitarAmp, ModuleId::Eq, ModuleId::FocusComp, ModuleId::TotalSteady },
             ModuleId::GuitarAmp,
             {
                 { ParamID::inputGain, 0.0f }, { ParamID::outputGain, 0.0f },
-                { ParamID::gateBypass, 0.0f }, { ParamID::gateThresh, -42.0f }, { ParamID::gateAttack, 0.4f }, { ParamID::gateHold, 20.0f }, { ParamID::gateRelease, 65.0f }, { ParamID::gateRange, -75.0f },
-                { ParamID::ampBypass, 0.0f }, { ParamID::ampModel, 0.0f }, { ParamID::ampTight, 74.0f }, { ParamID::ampGain, 76.0f }, { ParamID::ampBass, 1.5f }, { ParamID::ampMid, 1.0f }, { ParamID::ampTreble, 3.0f }, { ParamID::ampPresence, 3.5f }, { ParamID::ampSag, 22.0f }, { ParamID::ampCabType, 0.0f }, { ParamID::ampMaster, -3.0f }, { ParamID::ampMix, 100.0f },
-                { ParamID::eqBypass, 0.0f }, { ParamID::eqHpfFreq, 80.0f }, { ParamID::eqMid1Freq, 400.0f }, { ParamID::eqMid1Gain, -2.5f }, { ParamID::eqMid2Freq, 2400.0f }, { ParamID::eqMid2Gain, 1.5f }, { ParamID::eqHighGain, 1.0f },
-                { ParamID::compBypass, 0.0f }, { ParamID::compThresh, -22.0f }, { ParamID::compRatio, 4.5f }, { ParamID::compLowFreq, 90.0f }, { ParamID::compHighFreq, 320.0f }, { ParamID::compMakeup, 0.0f }, { ParamID::compMix, 100.0f },
-                { ParamID::totalBypass, 0.0f }, { ParamID::totalSteady, 35.0f }, { ParamID::totalDrive, 3.0f }, { ParamID::totalCeiling, -0.4f }
+                { ParamID::gateBypass, 0.0f }, { ParamID::gateThresh, -44.0f }, { ParamID::gateAttack, 0.4f }, { ParamID::gateHold, 20.0f }, { ParamID::gateRelease, 65.0f }, { ParamID::gateRange, -75.0f },
+                { ParamID::ampBypass, 0.0f }, { ParamID::ampModel, 1.0f }, { ParamID::ampTight, 68.0f }, { ParamID::ampGain, 66.0f }, { ParamID::ampBass, 1.0f }, { ParamID::ampMid, 0.5f }, { ParamID::ampTreble, 1.5f }, { ParamID::ampPresence, 1.5f }, { ParamID::ampSag, 28.0f }, { ParamID::ampCabType, 0.0f }, { ParamID::ampMaster, -2.0f }, { ParamID::ampMix, 100.0f },
+                { ParamID::eqBypass, 0.0f }, { ParamID::eqHpfFreq, 80.0f }, { ParamID::eqMid1Freq, 400.0f }, { ParamID::eqMid1Gain, -2.0f }, { ParamID::eqMid2Freq, 2400.0f }, { ParamID::eqMid2Gain, 1.0f }, { ParamID::eqHighGain, 0.0f },
+                { ParamID::compBypass, 0.0f }, { ParamID::compThresh, -22.0f }, { ParamID::compRatio, 4.0f }, { ParamID::compLowFreq, 90.0f }, { ParamID::compHighFreq, 300.0f }, { ParamID::compMakeup, 0.0f }, { ParamID::compMix, 100.0f },
+                { ParamID::totalBypass, 0.0f }, { ParamID::totalSteady, 30.0f }, { ParamID::totalDrive, 2.5f }, { ParamID::totalCeiling, -0.4f }
             }
         },
         {
@@ -569,7 +581,7 @@ inline const std::vector<FactoryPreset>& getFactoryPresets()
             {
                 { ParamID::inputGain, 0.0f }, { ParamID::outputGain, 0.0f },
                 { ParamID::gateBypass, 0.0f }, { ParamID::gateThresh, -48.0f }, { ParamID::gateRange, -60.0f },
-                { ParamID::ampBypass, 0.0f }, { ParamID::ampModel, 1.0f }, { ParamID::ampTight, 45.0f }, { ParamID::ampGain, 64.0f }, { ParamID::ampBass, 0.5f }, { ParamID::ampMid, 3.0f }, { ParamID::ampTreble, 2.0f }, { ParamID::ampPresence, 2.0f }, { ParamID::ampSag, 52.0f }, { ParamID::ampCabType, 1.0f }, { ParamID::ampMaster, -2.0f }, { ParamID::ampMix, 100.0f },
+                { ParamID::ampBypass, 0.0f }, { ParamID::ampModel, 2.0f }, { ParamID::ampTight, 40.0f }, { ParamID::ampGain, 60.0f }, { ParamID::ampBass, 0.5f }, { ParamID::ampMid, 2.0f }, { ParamID::ampTreble, 1.5f }, { ParamID::ampPresence, 1.0f }, { ParamID::ampSag, 45.0f }, { ParamID::ampCabType, 1.0f }, { ParamID::ampMaster, -2.0f }, { ParamID::ampMix, 100.0f },
                 { ParamID::echoBypass, 0.0f }, { ParamID::echoTimeMs, 380.0f }, { ParamID::echoFeedback, 42.0f }, { ParamID::echoMix, 26.0f }, { ParamID::echoPingPong, 1.0f }, { ParamID::echoDuck, 40.0f },
                 { ParamID::revBypass, 0.0f }, { ParamID::revMode, 2.0f }, { ParamID::revDecay, 2.4f }, { ParamID::revPreDelay, 35.0f }, { ParamID::revMix, 22.0f },
                 { ParamID::totalBypass, 0.0f }, { ParamID::totalSteady, 40.0f }, { ParamID::totalDrive, 2.5f }, { ParamID::totalCeiling, -0.5f }

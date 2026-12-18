@@ -244,7 +244,7 @@ void FluxRackAudioProcessorEditor::paint(juce::Graphics& g)
     g.drawText("RACK", logo.withTrimmedLeft(51.0f).withWidth(60.0f), juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(11.0f, juce::Font::bold));
     g.setColour(flux::Palette::accentAmp());
-    g.drawText("2.1", logo.withTrimmedLeft(112.0f).withWidth(32.0f), juce::Justification::centredLeft);
+    g.drawText("2.2", logo.withTrimmedLeft(112.0f).withWidth(32.0f), juce::Justification::centredLeft);
 
     g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
     g.setColour(flux::Palette::textMuted());

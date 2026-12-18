@@ -238,6 +238,22 @@ void FluxRackAudioProcessor::moveModuleInRack(flux::ModuleId id, int delta)
     }
 }
 
+bool FluxRackAudioProcessor::loadCustomNamModel(const juce::File& namFile)
+{
+    if (!ampModule.loadNamModelFile(namFile))
+        return false;
+    if (auto* p = apvts.getParameter(flux::ParamID::ampModel))
+        p->setValueNotifyingHost(p->convertTo0to1(0.0f)); // Switch automatically to NAM Neural Capture (.nam)!
+    if (auto* g = apvts.getParameter(flux::ParamID::ampGain))
+        g->setValueNotifyingHost(g->convertTo0to1(50.0f)); // Reset Input Drive to calibrated 0 dB (50%)!
+    return true;
+}
+
+void FluxRackAudioProcessor::clearCustomNamModel()
+{
+    ampModule.clearNamModel();
+}
+
 bool FluxRackAudioProcessor::loadCustomAmpIr(const juce::File& irFile)
 {
     if (!ampModule.loadCustomIrFile(irFile))
@@ -447,6 +463,8 @@ juce::ValueTree FluxRackAudioProcessor::captureFullStateTree()
     state.setProperty("activeRackCsv", csv, nullptr);
     state.setProperty("selectedModule", static_cast<int>(getSelectedModule()), nullptr);
     state.setProperty("selectedTheme", getSelectedThemeIndex(), nullptr);
+    state.setProperty("customNamPath", ampModule.getNamModelPath(), nullptr);
+    state.setProperty("customIrPath",  ampModule.getCustomIrPath(), nullptr);
     return state;
 }
 
@@ -473,6 +491,27 @@ void FluxRackAudioProcessor::applyFullStateTree(const juce::ValueTree& tree)
         setSelectedThemeIndex(static_cast<int>(tree.getProperty("selectedTheme")));
 
     apvts.replaceState(tree);
+
+    if (tree.hasProperty("customNamPath"))
+    {
+        const auto p = tree.getProperty("customNamPath").toString();
+        if (p.isNotEmpty())
+        {
+            juce::File f(p);
+            if (f.existsAsFile())
+                ampModule.loadNamModelFile(f);
+        }
+    }
+    if (tree.hasProperty("customIrPath"))
+    {
+        const auto p = tree.getProperty("customIrPath").toString();
+        if (p.isNotEmpty())
+        {
+            juce::File f(p);
+            if (f.existsAsFile())
+                ampModule.loadCustomIrFile(f);
+        }
+    }
 }
 
 void FluxRackAudioProcessor::getStateInformation(juce::MemoryBlock& destData)
