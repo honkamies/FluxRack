@@ -2,6 +2,19 @@
 
 **FluxRack 2.2** is an expandable modular studio effect rack (Windows 64-bit VST3/Standalone + macOS Apple Silicon AU `.component` / VST3 / Standalone `.app`) built with **C++20**, **JUCE 8**, and **MIT-licensed `NeuralAmpModelerCore`**.
 
+## Real-World Screenshots
+
+### Visual Focus Compressor & Expandable Modular Rack (*Obsidian Neon* Theme)
+![FluxRack Focus Compressor & Vocal Chain Pro](docs/screenshots/fluxrack-focus-comp.png)
+
+### Neural Guitar Amp (`.nam` Capture Player + Studio Cab IR)
+![FluxRack Neural Guitar Amp & NAM Capture Player](docs/screenshots/fluxrack-nam-amp.png)
+
+### Visual 5-Band Parametric EQ (*Blood Metal* Theme)
+![FluxRack Visual Parametric EQ in Blood Metal Theme](docs/screenshots/fluxrack-eq.png)
+
+---
+
 ## Expandable Modular Architecture (Never Runs Out of Screen Space!)
 - **Expandable Signal Rail:** Load only the modules you need via **`+ ADD`**, reorder freely (`< >`), bypass via the glowing LED dot, or remove (`x`). Every tile shows a live mini-activity meter.
 - **Morphing Hero Stage + Split Stage:** Click any module on the rail for its full-size interactive visualizer and big uncrowded knobs — or toggle **`SPLIT STAGE`** to view **2 modules side-by-side**.
